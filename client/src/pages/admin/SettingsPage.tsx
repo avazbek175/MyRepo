@@ -253,6 +253,7 @@ export default function SettingsPage() {
   onImagesChange={urls => set('profileImageUrl', urls[0] ?? '')}
   placeholder="Profile photo"
   maxSize={5 * 1024 * 1024} // 5MB
+  cropAspect={5 / 4} // matches the homepage hero card aspect-[5/4]
   showRemove={form?.profileImageUrl !== ''}
   removeLabel="Remove photo"
 />

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, GripVertical, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
+import { ImageCropDialog } from './ImageCropDialog';
 
 const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
 
@@ -29,6 +30,8 @@ export interface ImageUploadProps {
   folder?: string;
   /** Allow reordering the selected images (drag and drop + move buttons). */
   reorderable?: boolean;
+  /** Opt-in crop editor with this width/height ratio, opened after file selection. */
+  cropAspect?: number;
 }
 
 interface UploadedMedia {
@@ -85,6 +88,7 @@ export function ImageUpload({
   removeLabel = 'Remove image',
   folder,
   reorderable = false,
+  cropAspect,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -98,6 +102,8 @@ export function ImageUpload({
   const [dragActive, setDragActive] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [replacingIndex, setReplacingIndex] = useState<number | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const cropResolver = useRef<((file: File | null) => void) | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Keep local previews in sync when the parent form value changes (e.g. reset / edit load).
@@ -124,6 +130,30 @@ export function ImageUpload({
     [uploading],
   );
 
+  /** Opens the crop editor and resolves with the cropped file (or null on cancel). */
+  const cropSelected = useCallback(
+    (file: File) =>
+      new Promise<File | null>((resolve) => {
+        cropResolver.current = resolve;
+        setCropFile(file);
+      }),
+    [],
+  );
+
+  function finishCrop(blob: Blob | null) {
+    const resolve = cropResolver.current;
+    const source = cropFile;
+    cropResolver.current = null;
+    setCropFile(null);
+    if (!resolve) return;
+    if (!blob || !source) {
+      resolve(null);
+      return;
+    }
+    const baseName = source.name.replace(/\.[^.]+$/, '') || 'image';
+    resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+  }
+
   const uploadFiles = useCallback(
     async (selected: File[]) => {
       const files = selected.slice(0, maxFiles);
@@ -147,11 +177,23 @@ export function ImageUpload({
       }
       if (valid.length === 0) return;
 
+      // Opt-in crop step (only for fields that pass cropAspect).
+      const prepared: File[] = [];
+      for (const file of valid) {
+        if (!cropAspect) {
+          prepared.push(file);
+          continue;
+        }
+        const cropped = await cropSelected(file);
+        if (cropped) prepared.push(cropped);
+      }
+      if (prepared.length === 0) return;
+
       setUploading(true);
       setError(null);
       try {
         const uploaded: string[] = [];
-        for (const file of valid) {
+        for (const file of prepared) {
           const formData = new FormData();
           formData.append('file', file);
           if (fieldProps?.alt) formData.append('altText', fieldProps.alt);
@@ -190,7 +232,7 @@ export function ImageUpload({
         setReplacingIndex(null);
       }
     },
-    [accept, commit, fieldProps?.alt, folder, images, maxFiles, maxSize, replacingIndex],
+    [accept, commit, cropAspect, cropSelected, fieldProps?.alt, folder, images, maxFiles, maxSize, replacingIndex],
   );
 
   const handleInputChange = useCallback(
@@ -406,6 +448,15 @@ export function ImageUpload({
         <p className="text-[11px] text-danger" role="alert">
           {error}
         </p>
+      ) : null}
+
+      {cropFile && cropAspect ? (
+        <ImageCropDialog
+          file={cropFile}
+          aspect={cropAspect}
+          onCancel={() => finishCrop(null)}
+          onApply={(blob) => finishCrop(blob)}
+        />
       ) : null}
     </div>
   );
