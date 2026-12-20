@@ -1,0 +1,42 @@
+
+> developer-portfolio-platform@1.0.0 lint
+> eslint . --fix
+
+
+C:\Users\Avazbek\Desktop\Work\client\src\components\admin\ImageUpload.tsx
+   54:10  error    'file' is assigned a value but never used. Allowed unused vars must match /^_/u                                                      @typescript-eslint/no-unused-vars
+   55:10  error    'progress' is assigned a value but never used. Allowed unused vars must match /^_/u                                                  @typescript-eslint/no-unused-vars
+  102:6   warning  React Hook useCallback has a missing dependency: 'uploadFile'. Either include it or remove the dependency array                      react-hooks/exhaustive-deps
+  153:6   warning  React Hook useCallback has missing dependencies: 'fieldProps.alt' and 'preview'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\Avazbek\Desktop\Work\client\src\pages\admin\MediaPage.tsx
+  3:10  error  'useRef' is defined but never used. Allowed unused vars must match /^_/u    @typescript-eslint/no-unused-vars
+  3:18  error  'useState' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\client\src\pages\admin\SettingsPage.tsx
+  188:43  error  'field' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\database\run_seed.mjs
+  9:10  error  'defaultSettings' is defined but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  9:10  error  'defaultSettings' is defined but never used                                        @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\run_seed.mjs
+  7:7  error  'toDate' is assigned a value but never used. Allowed unused vars must match /^_/u  no-unused-vars
+  7:7  error  'toDate' is assigned a value but never used                                        @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\server\src\routes\media.routes.ts
+    4:26  error  'uploadMedia' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+    4:39  error  'findMediaUsage' is defined but never used. Allowed unused vars must match /^_/u       @typescript-eslint/no-unused-vars
+   57:17  error  'fileBuffer' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+   95:18  error  'error' is defined but never used. Allowed unused caught errors must match /^_/u       @typescript-eslint/no-unused-vars
+  259:16  error  'error' is defined but never used. Allowed unused caught errors must match /^_/u       @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\server\src\services\media.service.ts
+  10:42  error  'unprocessable' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  78:10  error  'startsWith' is defined but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+
+C:\Users\Avazbek\Desktop\Work\test_prisma.js
+  1:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 19 problems (17 errors, 2 warnings)
+

@@ -1,0 +1,82 @@
+
+> developer-portfolio-platform@1.0.0 test
+> npm run test -w server && npm run test -w client
+
+
+> @portfolio/server@1.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/Avazbek/Desktop/Work/server[39m
+
+ [32m✓[39m test/auth.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 3346[2mms[22m[39m
+   [33m[2m✓[22m[39m auth: login, session rotation, logout[2m > [22mrate limits repeated failed logins per IP + email [33m 871[2mms[22m[39m
+   [33m[2m✓[22m[39m auth: profile, password and sessions[2m > [22mchanges the password, revokes other sessions and allows login with the new password [33m 1009[2mms[22m[39m
+   [33m[2m✓[22m[39m auth: RBAC[2m > [22menforces the permission matrix per role [33m 533[2mms[22m[39m
+   [33m[2m✓[22m[39m auth: first-time setup[2m > [22mcreates the first SUPER_ADMIN only with the setup token and only when zero admins exist [33m 421[2mms[22m[39m
+[90mstdout[2m | test/admin-cms.test.ts[2m > [22m[2madmin: projects[2m > [22m[2mcreates, reads, lists, updates, trashes, restores and permanently deletes a project
+[22m[39mprisma:error 
+Invalid `prisma.project.create()` invocation in
+C:\Users\Avazbek\Desktop\Work\server\src\services\projects.service.ts:95:40
+
+  92 
+  93 export async function adminCreateProject(input: ProjectCreateInput) {
+  94   await assertCategory(input.categoryId);
+→ 95   const created = await prisma.project.create(
+Unique constraint failed on the fields: (`slug`)
+
+[90mstdout[2m | test/admin-cms.test.ts[2m > [22m[2madmin: taxonomy and profile content[2m > [22m[2msupports full CRUD for categories, skills, experience, education and certificates
+[22m[39mprisma:error 
+Invalid `delegate.create()` invocation in
+C:\Users\Avazbek\Desktop\Work\server\src\services\crud.service.ts:102:32
+
+   99 async function create(req: Request) {
+  100   const body = mapCreate ? mapCreate(req.body) : { ...(req.body as Record<string, unknown>) };
+  101   if (beforeCreate) await beforeCreate(body);
+→ 102   const row = await delegate.create(
+Unique constraint failed on the fields: (`kind`,`slug`)
+
+ [32m✓[39m test/admin-cms.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1428[2mms[22m[39m
+   [33m[2m✓[22m[39m admin: taxonomy and profile content[2m > [22mcreates, protects and deletes admin users [33m 736[2mms[22m[39m
+[90mstdout[2m | test/applications-downloads.test.ts[2m > [22m[2madmin: application lifecycle[2m > [22m[2mcreates an application with an initial latest version and publishes it
+[22m[39mprisma:error 
+Invalid `prisma.application.create()` invocation in
+C:\Users\Avazbek\Desktop\Work\server\src\services\applications.service.ts:181:44
+
+  178 await assertCategory(input.categoryId);
+  179 const { screenshots, releaseDate, publishedAt, ...rest } = input;
+  180 const release = toDate(releaseDate) ?? null;
+→ 181 const created = await prisma.application.create(
+Unique constraint failed on the fields: (`slug`)
+
+ [32m✓[39m test/applications-downloads.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 798[2mms[22m[39m
+ [32m✓[39m test/public-content.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 381[2mms[22m[39m
+ [32m✓[39m test/engagement.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 258[2mms[22m[39m
+ [32m✓[39m test/media.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 315[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m63 passed[39m[22m[90m (63)[39m
+[2m   Start at [22m 20:49:46
+[2m   Duration [22m 28.49s[2m (transform 500ms, setup 0ms, collect 6.56s, tests 6.53s, environment 0ms, prepare 139ms)[22m
+
+
+> @portfolio/client@1.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/Avazbek/Desktop/Work/client[39m
+
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32m✓[39m src/lib/utils.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+ [32m✓[39m src/pages/public/ContactPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/components/Markdown.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 324[2mms[22m[39m
+ [32m✓[39m src/components/ui.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 465[2mms[22m[39m
+ [32m✓[39m src/pages/admin/AuthPages.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 499[2mms[22m[39m
+ [32m✓[39m src/components/admin/CrudPage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 882[2mms[22m[39m
+   [33m[2m✓[22m[39m CrudPage[2m > [22mcreates an entry through the modal form [33m 550[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m55 passed[39m[22m[90m (55)[39m
+[2m   Start at [22m 20:50:17
+[2m   Duration [22m 8.24s[2m (transform 949ms, setup 8.51s, collect 9.32s, tests 2.44s, environment 20.14s, prepare 2.58s)[22m
+

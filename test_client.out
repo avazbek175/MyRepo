@@ -1,0 +1,25 @@
+
+> developer-portfolio-platform@1.0.0 test:client
+> npm run test -w client
+
+
+> @portfolio/client@1.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/Avazbek/Desktop/Work/client[39m
+
+ [32m✓[39m src/pages/public/ContactPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/utils.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/lib/api.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/components/Markdown.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/components/ui.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 316[2mms[22m[39m
+ [32m✓[39m src/pages/admin/AuthPages.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 527[2mms[22m[39m
+ [32m✓[39m src/components/admin/CrudPage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 849[2mms[22m[39m
+   [33m[2m✓[22m[39m CrudPage[2m > [22mcreates an entry through the modal form [33m 592[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m55 passed[39m[22m[90m (55)[39m
+[2m   Start at [22m 11:14:03
+[2m   Duration [22m 6.20s[2m (transform 618ms, setup 6.85s, collect 5.21s, tests 1.95s, environment 16.43s, prepare 2.67s)[22m
+

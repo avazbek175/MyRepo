@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.pgdata
+.pgdata-test
+backups
+server/storage
+playwright-report
+test-results
+package-lock.json
+database/prisma/migrations
+client/dist

@@ -1,0 +1,331 @@
+import { useCallback, useId, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import { Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { apiRequest } from '@/lib/api';
+
+const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+
+export interface ImageUploadProps {
+  /** Accepted file types (MIME types, extensions or wildcards such as image/*) */
+  accept?: string;
+  /** Maximum file size in bytes */
+  maxSize?: number;
+  /** Maximum number of files (1 for a single image, >1 for a gallery) */
+  maxFiles?: number;
+  /** Controlled value: a single URL, newline separated URLs, or an array of URLs */
+  value?: string | string[];
+  /** Called with the full list of image URLs after upload or removal */
+  onImagesChange: (images: string[]) => void;
+  /** Placeholder text shown when no image is selected */
+  placeholder?: string;
+  /** Additional attributes forwarded to the underlying file input */
+  fieldProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  /** Whether to show remove buttons */
+  showRemove?: boolean;
+  /** Accessible label for remove buttons */
+  removeLabel?: string;
+  /** Optional media folder recorded by the backend */
+  folder?: string;
+}
+
+interface UploadedMedia {
+  id: string;
+  url: string;
+}
+
+function normalizeImages(value?: string | string[]): string[] {
+  if (!value) return [];
+  const raw = Array.isArray(value) ? value : value.split('\n');
+  return raw.map((item) => item.trim()).filter(Boolean);
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / 1024 ** exponent;
+  return `${exponent === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[exponent]}`;
+}
+
+function isAcceptedType(file: File, accept: string): boolean {
+  const rules = accept
+    .split(',')
+    .map((rule) => rule.trim().toLowerCase())
+    .filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = (file.type || '').toLowerCase();
+  return rules.some((rule) => {
+    if (rule.startsWith('.')) return name.endsWith(rule);
+    if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
+    return type !== '' && type === rule;
+  });
+}
+
+/**
+ * Reusable image upload component supporting:
+ * - Native file picker and drag-and-drop
+ * - Single or multiple images
+ * - Client-side type/size validation
+ * - Authenticated multipart upload to POST /api/v1/admin/media
+ * - Preview, replace and remove
+ */
+export function ImageUpload({
+  accept = DEFAULT_ACCEPT,
+  maxSize = 10 * 1024 * 1024,
+  maxFiles = 1,
+  value,
+  onImagesChange,
+  placeholder = 'Upload image',
+  fieldProps,
+  showRemove = true,
+  removeLabel = 'Remove image',
+  folder,
+}: ImageUploadProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+
+  const controlledImages = normalizeImages(value);
+  const controlledKey = JSON.stringify(controlledImages);
+
+  const [images, setImages] = useState<string[]>(controlledImages);
+  const [lastControlledKey, setLastControlledKey] = useState(controlledKey);
+  const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Keep local previews in sync when the parent form value changes (e.g. reset / edit load).
+  if (controlledKey !== lastControlledKey) {
+    setLastControlledKey(controlledKey);
+    setImages(controlledImages);
+  }
+
+  const commit = useCallback(
+    (next: string[]) => {
+      setImages(next);
+      onImagesChange(next);
+    },
+    [onImagesChange],
+  );
+
+  const openPicker = useCallback(() => {
+    if (uploading) return;
+    setError(null);
+    inputRef.current?.click();
+  }, [uploading]);
+
+  const uploadFiles = useCallback(
+    async (selected: File[]) => {
+      const files = selected.slice(0, maxFiles);
+      if (files.length === 0) return;
+
+      const valid: File[] = [];
+      for (const file of files) {
+        if (!isAcceptedType(file, accept)) {
+          const message = `Unsupported file type: ${file.type || file.name}`;
+          setError(message);
+          toast.error(message);
+          continue;
+        }
+        if (file.size > maxSize) {
+          const message = `File too large: ${formatBytes(file.size)}. Maximum is ${formatBytes(maxSize)}.`;
+          setError(message);
+          toast.error(message);
+          continue;
+        }
+        valid.push(file);
+      }
+      if (valid.length === 0) return;
+
+      setUploading(true);
+      setError(null);
+      try {
+        const uploaded: string[] = [];
+        for (const file of valid) {
+          const formData = new FormData();
+          formData.append('file', file);
+          if (fieldProps?.alt) formData.append('altText', fieldProps.alt);
+          if (folder) formData.append('folder', folder);
+
+          // apiRequest prefixes the shared API_PREFIX (/api/v1), attaches the
+          // Bearer access token (auth: true) and lets the browser set the
+          // multipart boundary automatically.
+          const media = await apiRequest<UploadedMedia>('/admin/media', {
+            method: 'POST',
+            formData,
+            auth: true,
+          });
+          if (!media?.url) throw new Error('The server did not return a media URL');
+          uploaded.push(media.url);
+        }
+
+        if (uploaded.length > 0) {
+          const next = maxFiles === 1 ? uploaded.slice(0, 1) : [...images, ...uploaded].slice(0, maxFiles);
+          commit(next);
+          toast.success(uploaded.length > 1 ? `${uploaded.length} images uploaded` : 'Image uploaded');
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Upload failed';
+        setError(message);
+        toast.error(message);
+      } finally {
+        setUploading(false);
+      }
+    },
+    [accept, commit, fieldProps?.alt, folder, images, maxFiles, maxSize],
+  );
+
+  const handleInputChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const selected = Array.from(event.target.files ?? []);
+      // Reset so selecting the same file again still fires a change event.
+      event.target.value = '';
+      if (selected.length > 0) void uploadFiles(selected);
+    },
+    [uploadFiles],
+  );
+
+  const handleDrop = useCallback(
+    (event: React.DragEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setDragActive(false);
+      if (uploading) return;
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (files.length > 0) void uploadFiles(files);
+    },
+    [uploadFiles, uploading],
+  );
+
+  const handleDragOver = useCallback((event: React.DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'copy';
+  }, []);
+
+  const handleDragEnter = useCallback((event: React.DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragActive(true);
+  }, []);
+
+  const handleDragLeave = useCallback((event: React.DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragActive(false);
+  }, []);
+
+  const removeAt = useCallback(
+    (index: number) => {
+      commit(images.filter((_, i) => i !== index));
+    },
+    [commit, images],
+  );
+
+  return (
+    <div className="space-y-2">
+      <input
+        {...fieldProps}
+        id={fieldProps?.id ?? inputId}
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple={maxFiles > 1}
+        onChange={handleInputChange}
+        className="sr-only"
+        tabIndex={-1}
+      />
+
+      {images.length > 0 ? (
+        <div className="space-y-2">
+          <div className={cn('grid gap-2', images.length > 1 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-1')}>
+            {images.map((src, index) => (
+              <div
+                key={`${src}-${index}`}
+                className="group relative overflow-hidden rounded-xl border border-line/10 bg-line/[0.02]"
+              >
+                <img
+                  src={src}
+                  alt={fieldProps?.alt ?? ''}
+                  className={cn('w-full object-cover', images.length > 1 ? 'h-24' : 'h-40')}
+                />
+                {showRemove ? (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      removeAt(index);
+                    }}
+                    className="absolute right-1.5 top-1.5 rounded-full bg-black/60 p-1.5 text-white transition-colors hover:bg-danger"
+                    title={removeLabel}
+                    aria-label={removeLabel}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={uploading}
+            className="btn-secondary btn-sm w-full justify-center"
+          >
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+            {uploading ? 'Uploading…' : maxFiles > 1 ? 'Add / replace images' : 'Replace image'}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={openPicker}
+          onDragOver={handleDragOver}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          disabled={uploading}
+          aria-label={placeholder}
+          className={cn(
+            'flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line/20 bg-line/[0.02] px-4 py-8 text-center transition-colors',
+            'hover:border-accent/40 hover:bg-accent/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
+            dragActive && 'border-accent bg-accent/10',
+            uploading && 'cursor-wait opacity-70',
+          )}
+        >
+          {uploading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-accent" />
+          ) : (
+            <Upload className={cn('h-5 w-5', dragActive ? 'text-accent' : 'text-muted')} />
+          )}
+          <span className="text-xs font-medium text-ink">
+            {uploading ? 'Uploading…' : dragActive ? 'Drop image to upload' : placeholder}
+          </span>
+          <span className="text-[10px] text-muted">
+            Click to browse or drag &amp; drop · max {formatBytes(maxSize)}
+          </span>
+        </button>
+      )}
+
+      {uploading ? (
+        <div
+          className="h-1 w-full overflow-hidden rounded-full bg-line/10"
+          role="progressbar"
+          aria-label="Uploading image"
+        >
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-accent" />
+        </div>
+      ) : null}
+
+      {error ? (
+        <p className="text-[11px] text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export default ImageUpload;

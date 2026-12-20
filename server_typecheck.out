@@ -1,0 +1,44 @@
+
+> @portfolio/server@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/routes/media.routes.ts(19,32): error TS2339: Property 'redirectUrl' does not exist on type '{ type: "redirect" | "stream"; object: { body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }; media: { ...; }; }'.
+src/routes/media.routes.ts(27,75): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(31,44): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(35,19): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(45,19): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(49,62): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(54,19): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(58,28): error TS2352: Conversion of type 'ReadableStream<any> | null' to type 'ReadableStream' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ReadableStream<any>' is missing the following properties from type 'ReadableStream': readable, read, setEncoding, pause, and 21 more.
+src/routes/media.routes.ts(61,19): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(80,22): error TS2339: Property 'destroy' does not exist on type 'ReadableStream'.
+src/routes/media.routes.ts(105,70): error TS2339: Property 'body' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'body' does not exist on type '{ redirectUrl: string; }'.
+src/routes/media.routes.ts(106,25): error TS2339: Property 'mime' does not exist on type '{ object: { body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; }; media: any; }'.
+src/routes/media.routes.ts(121,23): error TS2339: Property 'destroy' does not exist on type 'ReadableStream'.
+src/routes/media.routes.ts(150,25): error TS2304: Cannot find name 'prisma'.
+src/routes/media.routes.ts(151,23): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(184,25): error TS2304: Cannot find name 'prisma'.
+src/routes/media.routes.ts(185,23): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(188,73): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(192,42): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(196,17): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(206,17): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(210,60): error TS2304: Cannot find name 'env'.
+src/routes/media.routes.ts(215,17): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(219,26): error TS2352: Conversion of type 'ReadableStream<any> | null' to type 'ReadableStream' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ReadableStream<any>' is missing the following properties from type 'ReadableStream': readable, read, setEncoding, pause, and 21 more.
+src/routes/media.routes.ts(222,17): error TS2304: Cannot find name 'notFound'.
+src/routes/media.routes.ts(244,20): error TS2339: Property 'destroy' does not exist on type 'ReadableStream'.
+src/routes/media.routes.ts(268,22): error TS2304: Cannot find name 'env'.
+src/services/media.service.ts(179,53): error TS2345: Argument of type 'string' is not assignable to parameter of type '"image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif"'.
+src/services/media.service.ts(183,41): error TS2345: Argument of type 'string' is not assignable to parameter of type '"image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif" | "application/pdf" | "application/zip" | "application/x-zip-compressed" | "application/octet-stream" | ... 4 more ... | "video/webm"'.
+src/services/media.service.ts(497,7): error TS2322: Type 'null' is not assignable to type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 2
+npm error path C:\Users\Avazbek\Desktop\Work\server
+npm error workspace @portfolio/server@1.0.0
+npm error location C:\Users\Avazbek\Desktop\Work\server
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c tsc --noEmit -p tsconfig.json

@@ -1,0 +1,25 @@
+server/src/routes/media.routes.ts(20,32): error TS2339: Property 'redirectUrl' does not exist on type '{ type: "redirect" | "stream"; object: { body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }; media: { ...; }; }'.
+server/src/routes/media.routes.ts(33,18): error TS2339: Property 'contentLength' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'contentLength' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(33,56): error TS2339: Property 'contentLength' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'contentLength' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(34,55): error TS2339: Property 'contentLength' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'contentLength' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(41,16): error TS2339: Property 'body' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'body' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(46,14): error TS2339: Property 'body' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'body' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(51,14): error TS2339: Property 'body' does not exist on type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.
+  Property 'body' does not exist on type '{ redirectUrl: string; }'.
+server/src/routes/media.routes.ts(65,25): error TS2304: Cannot find name 'prisma'.
+server/src/routes/media.routes.ts(66,23): error TS2304: Cannot find name 'notFound'.
+server/src/routes/media.routes.ts(77,38): error TS2693: 'StorageProvider' only refers to a type, but is being used as a value here.
+server/src/services/media.service.ts(179,53): error TS2345: Argument of type 'string' is not assignable to parameter of type '"image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif"'.
+server/src/services/media.service.ts(183,41): error TS2345: Argument of type 'string' is not assignable to parameter of type '"image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif" | "application/pdf" | "application/zip" | "application/x-zip-compressed" | "application/octet-stream" | ... 4 more ... | "video/webm"'.
+server/src/services/media.service.ts(251,47): error TS2304: Cannot find name 'StorageProvider'.
+server/src/services/media.service.ts(253,9): error TS2353: Object literal may only specify known properties, and 'telegramFileId' does not exist in type 'Without<MediaFileCreateInput, MediaFileUncheckedCreateInput> & MediaFileUncheckedCreateInput'.
+server/src/services/media.service.ts(362,33): error TS2304: Cannot find name 'StorageProvider'.
+server/src/services/media.service.ts(362,67): error TS2339: Property 'telegramChatId' does not exist on type '{ id: string; title: string | null; url: string | null; createdAt: Date; updatedAt: Date; filename: string; originalName: string; mimeType: string; size: number; width: number | null; ... 5 more ...; uploadedById: string | null; }'.
+server/src/services/media.service.ts(362,91): error TS2339: Property 'telegramMessageId' does not exist on type '{ id: string; title: string | null; url: string | null; createdAt: Date; updatedAt: Date; filename: string; originalName: string; mimeType: string; size: number; width: number | null; ... 5 more ...; uploadedById: string | null; }'.
+server/src/services/media.service.ts(389,33): error TS2304: Cannot find name 'StorageProvider'.
+server/src/services/media.service.ts(392,7): error TS2322: Type 'null' is not assignable to type '{ body: ReadableStream; contentType?: string | undefined; contentLength?: number | undefined; } | { redirectUrl: string; }'.

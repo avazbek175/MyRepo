@@ -1,0 +1,598 @@
+// Developer Portfolio Platform — PostgreSQL schema (Prisma ORM)
+// Conventions:
+//  - UUID primary keys (except the SiteSetting singleton)
+//  - snake_case table names, camelCase Prisma fields
+//  - soft deletes (deletedAt) for projects, applications and blog posts
+//  - additive/reversible migrations only; never destructive
+
+generator client {
+  provider      = "prisma-client-js"
+  // "native" keeps local development working; the Vercel Node runtime runs on
+  // Amazon Linux 2023, which needs the RHEL OpenSSL 3 engine.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  OPEN_TO_WORK
+  NOT_AVAILABLE
+}
+
+enum CategoryKind {
+  PROJECT
+  APPLICATION
+  BLOG
+}
+
+enum DownloadProvider {
+  R2
+  GOOGLE_DRIVE
+  GITHUB_RELEASES
+  DROPBOX
+  CUSTOM_URL
+}
+
+enum Platform {
+  WINDOWS
+  LINUX
+  ANDROID
+  MACOS
+  WEB
+  OTHER
+}
+
+enum StorageProvider {
+  R2
+  LOCAL
+  TELEGRAM
+}
+
+enum NavLocation {
+  HEADER
+  FOOTER
+}
+
+enum Locale {
+  UZ
+  EN
+  RU
+}
+
+model Admin {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  name         String
+  role         AdminRole @default(EDITOR)
+  avatarUrl    String?   @map("avatar_url")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  sessions   AdminSession[]
+  auditLogs  AdminAuditLog[]
+  mediaFiles MediaFile[]
+
+  @@map("admins")
+}
+
+model AdminSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  adminId    String    @map("admin_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  userAgent  String?   @map("user_agent")
+  ipHash     String?   @map("ip_hash")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  lastUsedAt DateTime  @default(now()) @map("last_used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String?  @map("admin_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  summary    String?
+  metadata   Json?
+  ipHash     String?  @map("ip_hash")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("admin_audit_logs")
+}
+
+model SiteSetting {
+  id                 String             @id @default("singleton")
+  siteName           String             @map("site_name")
+  siteTagline        String             @map("site_tagline")
+  siteDescription    String             @map("site_description")
+  logoUrl            String?            @map("logo_url")
+  faviconUrl         String?            @map("favicon_url")
+  profileName        String             @map("profile_name")
+  profileTitle       String             @map("profile_title")
+  profileImageUrl    String?            @map("profile_image_url")
+  email              String
+  phone              String?
+  location           String?
+  resumeUrl          String?            @map("resume_url")
+  availabilityStatus AvailabilityStatus @default(AVAILABLE) @map("availability_status")
+  availabilityLabel  String             @map("availability_label")
+  accentColor        String             @default("#C6F24E") @map("accent_color")
+  fontFamily         String             @default("Manrope") @map("font_family")
+  defaultTheme       String             @default("dark") @map("default_theme")
+  defaultLocale      Locale             @default(UZ) @map("default_locale")
+  seoTitle           String             @map("seo_title")
+  seoDescription     String             @map("seo_description")
+  seoKeywords        String?            @map("seo_keywords")
+  ogImageUrl         String?            @map("og_image_url")
+  twitterHandle      String?            @map("twitter_handle")
+  footerText         String             @map("footer_text")
+  copyrightText      String             @map("copyright_text")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+/// Flexible, localized page content managed from the admin Content page.
+/// Example key: "hero" -> { uz: {...}, en: {...}, ru: {...} }
+model ContentBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("content_blocks")
+}
+
+/// UI string overrides. Bundled defaults act as fallback; rows here override them.
+model Translation {
+  id        String   @id @default(uuid()) @db.Uuid
+  locale    Locale
+  key       String
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([locale, key])
+  @@index([locale])
+  @@map("translations")
+}
+
+model SocialLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  label     String
+  url       String
+  icon      String
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("social_links")
+}
+
+model NavigationItem {
+  id           String      @id @default(uuid()) @db.Uuid
+  label        String
+  labelEn      String?     @map("label_en")
+  labelRu      String?     @map("label_ru")
+  url          String
+  location     NavLocation @default(HEADER)
+  sortOrder    Int         @default(0) @map("sort_order")
+  isActive     Boolean     @default(true) @map("is_active")
+  openInNewTab Boolean     @default(false) @map("open_in_new_tab")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  @@index([location, sortOrder])
+  @@map("navigation_items")
+}
+
+model Category {
+  id          String       @id @default(uuid()) @db.Uuid
+  kind        CategoryKind
+  slug        String
+  name        String
+  nameEn      String?      @map("name_en")
+  nameRu      String?      @map("name_ru")
+  description String?
+  sortOrder   Int          @default(0) @map("sort_order")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  projects     Project[]
+  applications Application[]
+  blogPosts    BlogPost[]
+
+  @@unique([kind, slug])
+  @@index([kind, sortOrder])
+  @@map("categories")
+}
+
+model Project {
+  id                  String    @id @default(uuid()) @db.Uuid
+  slug                String    @unique
+  title               String
+  titleEn             String?   @map("title_en")
+  titleRu             String?   @map("title_ru")
+  shortDescription    String    @map("short_description")
+  shortDescriptionEn  String?   @map("short_description_en")
+  shortDescriptionRu  String?   @map("short_description_ru")
+  description         String
+  descriptionEn       String?   @map("description_en")
+  descriptionRu       String?   @map("description_ru")
+  coverImageUrl       String?   @map("cover_image_url")
+  technologies        String[]  @default([])
+  categoryId          String?   @map("category_id") @db.Uuid
+  githubUrl           String?   @map("github_url")
+  liveUrl             String?   @map("live_url")
+  featured            Boolean   @default(false)
+  published           Boolean   @default(false)
+  sortOrder           Int       @default(0) @map("sort_order")
+  publishedAt         DateTime? @map("published_at")
+  views               Int       @default(0)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images   ProjectImage[]
+
+  @@index([published, deletedAt, sortOrder])
+  @@index([featured])
+  @@index([categoryId])
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  url       String
+  alt       String?
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+  @@map("project_images")
+}
+
+model Application {
+  id                 String    @id @default(uuid()) @db.Uuid
+  slug               String    @unique
+  name               String
+  nameEn             String?   @map("name_en")
+  nameRu             String?   @map("name_ru")
+  shortDescription   String    @map("short_description")
+  shortDescriptionEn String?   @map("short_description_en")
+  shortDescriptionRu String?   @map("short_description_ru")
+  description        String
+  descriptionEn      String?   @map("description_en")
+  descriptionRu      String?   @map("description_ru")
+  logoUrl            String?   @map("logo_url")
+  promoImageUrl      String?   @map("promo_image_url")
+  screenshots        String[]  @default([])
+  categoryId         String?   @map("category_id") @db.Uuid
+  platforms          Platform[] @default([])
+  latestVersion      String    @map("latest_version")
+  fileSizeBytes      Int?      @map("file_size_bytes")
+  releaseDate        DateTime? @map("release_date")
+  changelog          String?
+  systemRequirements String?   @map("system_requirements")
+  developerName      String?   @map("developer_name")
+  developerUrl       String?   @map("developer_url")
+  githubUrl          String?   @map("github_url")
+  demoUrl            String?   @map("demo_url")
+  featured           Boolean   @default(false)
+  published          Boolean   @default(false)
+  sortOrder          Int       @default(0) @map("sort_order")
+  publishedAt        DateTime? @map("published_at")
+  views              Int       @default(0)
+  downloadsCount     Int       @default(0) @map("downloads_count")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
+
+  category       Category?                     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  versions       ApplicationVersion[]
+  downloadSources ApplicationDownloadSource[]
+  downloadEvents DownloadEvent[]
+
+  @@index([published, deletedAt, sortOrder])
+  @@index([featured])
+  @@index([categoryId])
+  @@map("applications")
+}
+
+model ApplicationVersion {
+  id            String    @id @default(uuid()) @db.Uuid
+  applicationId String    @map("application_id") @db.Uuid
+  version       String
+  releaseNotes  String?   @map("release_notes")
+  releaseDate   DateTime? @map("release_date")
+  fileSizeBytes Int?      @map("file_size_bytes")
+  isLatest      Boolean   @default(false) @map("is_latest")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  application     Application                 @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  downloadSources ApplicationDownloadSource[]
+  downloadEvents  DownloadEvent[]
+
+  @@unique([applicationId, version])
+  @@index([applicationId])
+  @@map("application_versions")
+}
+
+model ApplicationDownloadSource {
+  id              String           @id @default(uuid()) @db.Uuid
+  applicationId   String           @map("application_id") @db.Uuid
+  versionId       String?          @map("version_id") @db.Uuid
+  label           String
+  provider        DownloadProvider
+  /// External URL for external providers. For R2 this is the object key inside the bucket.
+  url             String
+  platform        Platform         @default(OTHER)
+  isActive        Boolean          @default(true) @map("is_active")
+  isPrimary       Boolean          @default(false) @map("is_primary")
+  fileSizeBytes   Int?             @map("file_size_bytes")
+  sortOrder       Int              @default(0) @map("sort_order")
+  lastCheckedAt   DateTime?        @map("last_checked_at")
+  lastCheckStatus String?          @map("last_check_status")
+  lastCheckMessage String?         @map("last_check_message")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  application Application          @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  version     ApplicationVersion?  @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  events      DownloadEvent[]
+
+  @@index([applicationId, isActive])
+  @@index([versionId])
+  @@map("application_download_sources")
+}
+
+model DownloadEvent {
+  id             String           @id @default(uuid()) @db.Uuid
+  applicationId  String           @map("application_id") @db.Uuid
+  sourceId       String?          @map("source_id") @db.Uuid
+  versionId      String?          @map("version_id") @db.Uuid
+  provider       DownloadProvider?
+  platform       Platform?
+  isAdminPreview Boolean          @default(false) @map("is_admin_preview")
+  visitorHash    String?          @map("visitor_hash")
+  ipHash         String?          @map("ip_hash")
+  referrer       String?
+  userAgent      String?          @map("user_agent")
+  deviceType     String?          @map("device_type")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  application Application                 @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  source      ApplicationDownloadSource?  @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  version     ApplicationVersion?         @relation(fields: [versionId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([createdAt])
+  @@index([sourceId])
+  @@index([isAdminPreview])
+  @@map("download_events")
+}
+
+model BlogPost {
+  id             String    @id @default(uuid()) @db.Uuid
+  slug           String    @unique
+  title          String
+  titleEn        String?   @map("title_en")
+  titleRu        String?   @map("title_ru")
+  excerpt        String
+  excerptEn      String?   @map("excerpt_en")
+  excerptRu      String?   @map("excerpt_ru")
+  content        String
+  contentEn      String?   @map("content_en")
+  contentRu      String?   @map("content_ru")
+  coverImageUrl  String?   @map("cover_image_url")
+  categoryId     String?   @map("category_id") @db.Uuid
+  tags           String[]  @default([])
+  readingMinutes Int?      @map("reading_minutes")
+  featured       Boolean   @default(false)
+  published      Boolean   @default(false)
+  publishedAt    DateTime? @map("published_at")
+  views          Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([published, deletedAt, publishedAt])
+  @@index([categoryId])
+  @@map("blog_posts")
+}
+
+model Skill {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  category  String
+  level     Int      @default(80)
+  icon      String?
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("skills")
+}
+
+model Experience {
+  id          String    @id @default(uuid()) @db.Uuid
+  company     String
+  role        String
+  roleEn      String?   @map("role_en")
+  roleRu      String?   @map("role_ru")
+  companyUrl  String?   @map("company_url")
+  location    String?
+  startDate   DateTime  @map("start_date")
+  endDate     DateTime? @map("end_date")
+  isCurrent   Boolean   @default(false) @map("is_current")
+  description String
+  descriptionEn String? @map("description_en")
+  descriptionRu String? @map("description_ru")
+  highlights  String[]  @default([])
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("experiences")
+}
+
+model Education {
+  id            String    @id @default(uuid()) @db.Uuid
+  institution   String
+  degree        String
+  degreeEn      String?   @map("degree_en")
+  degreeRu      String?   @map("degree_ru")
+  fieldOfStudy  String?   @map("field_of_study")
+  location      String?
+  startDate     DateTime  @map("start_date")
+  endDate       DateTime? @map("end_date")
+  description   String?
+  sortOrder     Int       @default(0) @map("sort_order")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("education")
+}
+
+model Certificate {
+  id            String    @id @default(uuid()) @db.Uuid
+  title         String
+  issuer        String
+  issueDate     DateTime  @map("issue_date")
+  expiryDate    DateTime? @map("expiry_date")
+  credentialId  String?   @map("credential_id")
+  credentialUrl String?   @map("credential_url")
+  imageUrl      String?   @map("image_url")
+  sortOrder     Int       @default(0) @map("sort_order")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("certificates")
+}
+
+model MediaFile {
+  id              String          @id @default(uuid()) @db.Uuid
+  filename        String
+  originalName    String          @map("original_name")
+  mimeType        String          @map("mime_type")
+  size            Int
+  width           Int?
+  height          Int?
+  url             String?         // Telegram file_id or public URL
+  storageProvider StorageProvider @map("storage_provider")
+  storageKey      String          @unique @map("storage_key")
+  telegramFileId  String?         @unique @map("telegram_file_id") // Telegram file identifier
+  telegramUniqueFileId String?   @map("telegram_unique_file_id") // Unique file identifier
+  telegramChatId  String?         @map("telegram_chat_id") // Private channel ID
+  telegramMessageId Int?         @map("telegram_message_id") // Message ID in the channel
+  altText         String?         @map("alt_text")
+  title           String?
+  folder          String?
+  uploadedById    String?         @map("uploaded_by_id") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  uploadedBy Admin? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([mimeType])
+  @@index([createdAt])
+  @@index([telegramFileId])
+  @@map("media_files")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  ipHash    String?  @map("ip_hash")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isRead, createdAt])
+  @@index([createdAt])
+  @@map("contact_messages")
+}
+
+model PageSeo {
+  id           String   @id @default(uuid()) @db.Uuid
+  route        String   @unique
+  title        String?
+  description  String?
+  keywords     String?
+  ogImageUrl   String?  @map("og_image_url")
+  canonicalUrl String?  @map("canonical_url")
+  noIndex      Boolean  @default(false) @map("no_index")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("page_seo")
+}
+
+model PageView {
+  id             String   @id @default(uuid()) @db.Uuid
+  path           String
+  title          String?
+  locale         String?
+  visitorHash    String   @map("visitor_hash")
+  referrer       String?
+  referrerHost   String?  @map("referrer_host")
+  deviceType     String?  @map("device_type")
+  browser        String?
+  os             String?
+  isAdminPreview Boolean  @default(false) @map("is_admin_preview")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+  @@index([visitorHash, createdAt])
+  @@map("page_views")
+}

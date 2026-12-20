@@ -1,0 +1,56 @@
+{
+  "name": "developer-portfolio-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Premium developer portfolio, CMS admin panel and application distribution platform",
+  "workspaces": [
+    "shared",
+    "database",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -k -n db,api,web -c green,cyan,magenta \"npm:dev:db\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:db": "node scripts/dev-db.mjs",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "vercel-build": "prisma generate --schema database/prisma/schema.prisma && npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w server && npm run test -w client",
+    "test:server": "npm run test -w server",
+    "test:client": "npm run test -w client",
+    "test:e2e": "playwright test",
+    "db:generate": "npm run generate -w database",
+    "db:migrate": "npm run migrate -w database --",
+    "db:deploy": "npm run deploy -w database",
+    "db:seed": "npm run seed -w database",
+    "admin:create": "npm run admin:create -w database --",
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:restore": "node scripts/restore-db.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "@playwright/test": "^1.53.0",
+    "@types/node": "^22.15.29",
+    "concurrently": "^9.1.2",
+    "dotenv": "^16.5.0",
+    "eslint": "^9.28.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.2.0",
+    "prettier": "^3.5.3",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.33.0",
+    "wait-on": "^8.0.3"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
