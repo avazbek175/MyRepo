@@ -15,8 +15,10 @@ export default function HomePage() {
   const { settings, bootstrap, locale } = useSite();
   const { t } = useT();
   const content = bootstrap?.content;
-  const hero = content?.hero as HeroContent | undefined;
-  const home = content?.home as HomeContent | undefined;
+  // Content blocks are optional: a fresh CMS database has none yet. Missing
+  // blocks fall back to site settings/translations instead of an error state.
+  const hero = (content?.hero ?? {}) as HeroContent;
+  const home = (content?.home ?? {}) as HomeContent;
   const about = content?.about as AboutContent | undefined;
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -39,22 +41,23 @@ export default function HomePage() {
           email: `mailto:${settings.email}`,
           address: settings.location,
           url: typeof window !== 'undefined' ? window.location.origin : undefined,
-          sameAs: bootstrap?.socialLinks.filter((s) => s.isActive).map((s) => s.url),
+          sameAs: bootstrap?.socialLinks?.filter((s) => s.isActive).map((s) => s.url),
         }
       : null,
   });
 
-  if (!hero || !home) {
-    return (
-      <div className="container-x py-24">
-        <ErrorState title={t('error.title')} message={t('error.text')} onRetry={refetch} />
-      </div>
-    );
-  }
-
   const skillGroups = Object.entries(groupBy(data?.skills ?? [], (skill) => skill.category));
   const experiences = (data?.experiences ?? []).slice(0, 3);
-  const stats = hero.stats ?? [];
+  const stats = hero?.stats ?? [];
+  const heroTitle = pick(hero?.title, locale) || settings?.profileName || settings?.siteName || '';
+  const heroAccent = pick(hero?.titleAccent, locale);
+  const primaryCta = pick(hero?.primaryCta, locale);
+  const secondaryCta = pick(hero?.secondaryCta, locale);
+  const scrollHint = pick(hero?.scrollHint, locale);
+  const ctaTitle = pick(home?.ctaTitle, locale);
+  const ctaDescription = pick(home?.ctaDescription, locale);
+  const ctaButton = pick(home?.ctaButton, locale);
+  const showCta = Boolean(ctaTitle || ctaDescription || ctaButton || settings?.resumeUrl);
 
   return (
     <>
@@ -84,7 +87,7 @@ export default function HomePage() {
                 transition={{ duration: 0.45, delay: 0.05 }}
                 className="eyebrow mt-7"
               >
-                {pick(hero.eyebrow, locale)}
+                {pick(hero?.eyebrow, locale) || settings?.siteTagline || ''}
               </motion.p>
 
               <motion.h1
@@ -93,7 +96,7 @@ export default function HomePage() {
                 transition={{ duration: 0.55, delay: 0.1 }}
                 className="display-title mt-5 text-balance text-[42px] leading-[1.02] sm:text-6xl lg:text-[76px]"
               >
-                {pick(hero.title, locale)}{' '}
+                {heroTitle}{' '}
                 <span className="relative inline-block text-accent">
                   {pick(hero.titleAccent, locale)}
                   <svg className="absolute -bottom-2 left-0 h-2.5 w-full text-accent/70" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">
