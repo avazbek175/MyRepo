@@ -84,6 +84,7 @@ const ru: Record<TranslationKey, string> = {
   'apps.releaseDate': 'Дата выхода',
   'apps.fileSize': 'Размер',
   'apps.screenshots': 'Скриншоты',
+  'apps.installationVideo': 'Видео установки',
   'apps.requirements': 'Системные требования',
   'apps.changelog': 'История изменений',
   'apps.related': 'Похожие приложения',

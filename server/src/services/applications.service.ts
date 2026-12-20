@@ -76,6 +76,7 @@ export function toPublicApplication(app: AppWithRelations) {
     logoUrl: app.logoUrl,
     promoImageUrl: app.promoImageUrl,
     screenshots: app.screenshots ?? [],
+    installationVideoUrl: app.installationVideoUrl,
     category: app.category ? { id: app.category.id, slug: app.category.slug, name: app.category.name, nameEn: app.category.nameEn, nameRu: app.category.nameRu } : null,
     platforms: app.platforms ?? [],
     latestVersion: app.latestVersion,

@@ -1,7 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GripVertical, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 
 const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
@@ -27,6 +27,8 @@ export interface ImageUploadProps {
   removeLabel?: string;
   /** Optional media folder recorded by the backend */
   folder?: string;
+  /** Allow reordering the selected images (drag and drop + move buttons). */
+  reorderable?: boolean;
 }
 
 interface UploadedMedia {
@@ -82,6 +84,7 @@ export function ImageUpload({
   showRemove = true,
   removeLabel = 'Remove image',
   folder,
+  reorderable = false,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -93,6 +96,8 @@ export function ImageUpload({
   const [lastControlledKey, setLastControlledKey] = useState(controlledKey);
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [replacingIndex, setReplacingIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Keep local previews in sync when the parent form value changes (e.g. reset / edit load).
@@ -109,11 +114,15 @@ export function ImageUpload({
     [onImagesChange],
   );
 
-  const openPicker = useCallback(() => {
-    if (uploading) return;
-    setError(null);
-    inputRef.current?.click();
-  }, [uploading]);
+  const openPicker = useCallback(
+    (replaceIndex: number | null = null) => {
+      if (uploading) return;
+      setError(null);
+      setReplacingIndex(replaceIndex);
+      inputRef.current?.click();
+    },
+    [uploading],
+  );
 
   const uploadFiles = useCallback(
     async (selected: File[]) => {
@@ -161,9 +170,16 @@ export function ImageUpload({
         }
 
         if (uploaded.length > 0) {
-          const next = maxFiles === 1 ? uploaded.slice(0, 1) : [...images, ...uploaded].slice(0, maxFiles);
-          commit(next);
-          toast.success(uploaded.length > 1 ? `${uploaded.length} images uploaded` : 'Image uploaded');
+          if (replacingIndex !== null && images[replacingIndex] !== undefined) {
+            const next = [...images];
+            next[replacingIndex] = uploaded[0];
+            commit(next.slice(0, maxFiles));
+            toast.success('Image replaced');
+          } else {
+            const next = maxFiles === 1 ? uploaded.slice(0, 1) : [...images, ...uploaded].slice(0, maxFiles);
+            commit(next);
+            toast.success(uploaded.length > 1 ? `${uploaded.length} images uploaded` : 'Image uploaded');
+          }
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Upload failed';
@@ -171,9 +187,10 @@ export function ImageUpload({
         toast.error(message);
       } finally {
         setUploading(false);
+        setReplacingIndex(null);
       }
     },
-    [accept, commit, fieldProps?.alt, folder, images, maxFiles, maxSize],
+    [accept, commit, fieldProps?.alt, folder, images, maxFiles, maxSize, replacingIndex],
   );
 
   const handleInputChange = useCallback(
@@ -223,6 +240,18 @@ export function ImageUpload({
     [commit, images],
   );
 
+  const moveImage = useCallback(
+    (from: number, to: number) => {
+      if (from === to || to < 0 || to >= images.length) return;
+      const next = [...images];
+      const [moved] = next.splice(from, 1);
+      if (moved === undefined) return;
+      next.splice(to, 0, moved);
+      commit(next);
+    },
+    [commit, images],
+  );
+
   return (
     <div className="space-y-2">
       <input
@@ -243,13 +272,44 @@ export function ImageUpload({
             {images.map((src, index) => (
               <div
                 key={`${src}-${index}`}
-                className="group relative overflow-hidden rounded-xl border border-line/10 bg-line/[0.02]"
+                draggable={reorderable && !uploading}
+                onDragStart={() => setDragIndex(index)}
+                onDragOver={(event) => {
+                  if (reorderable) event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  if (!reorderable || dragIndex === null) return;
+                  event.preventDefault();
+                  moveImage(dragIndex, index);
+                  setDragIndex(null);
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={cn(
+                  'group relative overflow-hidden rounded-xl border border-line/10 bg-line/[0.02]',
+                  reorderable && !uploading && 'cursor-grab active:cursor-grabbing',
+                  dragIndex === index && 'ring-2 ring-accent',
+                )}
               >
                 <img
                   src={src}
                   alt={fieldProps?.alt ?? ''}
                   className={cn('w-full object-cover', images.length > 1 ? 'h-24' : 'h-40')}
                 />
+                {maxFiles > 1 ? (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      openPicker(index);
+                    }}
+                    className="absolute left-1.5 top-1.5 rounded-full bg-black/60 p-1.5 text-white transition-colors hover:bg-accent hover:text-accent-ink"
+                    title="Replace image"
+                    aria-label={`Replace image ${index + 1}`}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
                 {showRemove ? (
                   <button
                     type="button"
@@ -265,12 +325,35 @@ export function ImageUpload({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 ) : null}
+                {reorderable && images.length > 1 ? (
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/55 p-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, index - 1)}
+                      disabled={index === 0}
+                      className="rounded p-0.5 text-white disabled:opacity-30"
+                      aria-label={`Move image ${index + 1} left`}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <GripVertical className="h-3.5 w-3.5 text-white/70" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => moveImage(index, index + 1)}
+                      disabled={index === images.length - 1}
+                      className="rounded p-0.5 text-white disabled:opacity-30"
+                      aria-label={`Move image ${index + 1} right`}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>
           <button
             type="button"
-            onClick={openPicker}
+            onClick={() => openPicker()}
             disabled={uploading}
             className="btn-secondary btn-sm w-full justify-center"
           >
@@ -281,7 +364,7 @@ export function ImageUpload({
       ) : (
         <button
           type="button"
-          onClick={openPicker}
+          onClick={() => openPicker()}
           onDragOver={handleDragOver}
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}

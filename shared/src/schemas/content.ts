@@ -9,6 +9,7 @@ import {
   PLATFORMS,
   SOCIAL_ICON_KEYS,
 } from '../constants';
+import { normalizeYouTubeUrl, parseYouTubeVideoId } from '../youtube';
 
 export const R2_KEY_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,400}$/;
 
@@ -313,8 +314,18 @@ export const applicationSchema = z.object({
         .max(2000)
         .refine((v) => v.startsWith('/') || /^https?:\/\//i.test(v), 'Invalid image URL'),
     )
-    .max(12)
+    .max(30)
     .default([]),
+  installationVideoUrl: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((v) => parseYouTubeVideoId(v) !== null, 'Enter a valid YouTube URL')
+      .transform((v) => normalizeYouTubeUrl(v) as string)
+      .nullable(),
+  ),
   categoryId: z.preprocess(
     (v) => (v === '' || v === undefined ? null : v),
     z.string().uuid().nullable(),

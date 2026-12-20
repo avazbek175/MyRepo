@@ -133,6 +133,7 @@ export interface Application {
   logoUrl: string | null;
   promoImageUrl: string | null;
   screenshots: string[];
+  installationVideoUrl: string | null;
   category: CategoryRef | Category | null;
   categoryId?: string | null;
   platforms: Platform[];

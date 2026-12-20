@@ -40,6 +40,7 @@ import {
 } from '@/lib/utils';
 import { Markdown } from '@/components/Markdown';
 import { ApplicationCard, CoverArt } from '@/components/public/cards';
+import { InstallationVideo } from '@/components/public/InstallationVideo';
 import { Badge, ErrorState, Modal, PageLoader, Spinner } from '@/components/ui';
 import type { ApplicationDetail, DownloadResolution, PublicDownloadSource } from '@/types/api';
 
@@ -248,6 +249,8 @@ export default function ApplicationDetailPage() {
               <h2 className="display-title mt-3 text-3xl sm:text-4xl">{t('apps.about')}</h2>
               <Markdown content={description} className="mt-5" />
             </section>
+
+            <InstallationVideo url={app.installationVideoUrl} title={name} />
 
             {app.screenshots.length > 0 ? (
               <section className="mt-14">

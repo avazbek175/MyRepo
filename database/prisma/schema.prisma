@@ -300,6 +300,7 @@ model Application {
   logoUrl            String?   @map("logo_url")
   promoImageUrl      String?   @map("promo_image_url")
   screenshots        String[]  @default([])
+  installationVideoUrl String? @map("installation_video_url")
   categoryId         String?   @map("category_id") @db.Uuid
   platforms          Platform[] @default([])
   latestVersion      String    @map("latest_version")

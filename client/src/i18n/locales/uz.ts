@@ -84,6 +84,7 @@ const uz: Record<TranslationKey, string> = {
   'apps.releaseDate': 'Chiqarilgan sana',
   'apps.fileSize': 'Hajmi',
   'apps.screenshots': 'Ekran rasmlari',
+  'apps.installationVideo': 'O‘rnatish bo‘yicha video',
   'apps.requirements': 'Tizim talablari',
   'apps.changelog': 'O‘zgarishlar tarixi',
   'apps.related': 'O‘xshash ilovalar',

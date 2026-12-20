@@ -26,6 +26,7 @@ interface AppForm {
   logoUrl: string;
   promoImageUrl: string;
   screenshots: string;
+  installationVideoUrl: string;
   categoryId: string;
   platforms: Platform[];
   latestVersion: string;
@@ -57,6 +58,7 @@ const EMPTY_FORM: AppForm = {
   logoUrl: '',
   promoImageUrl: '',
   screenshots: '',
+  installationVideoUrl: '',
   categoryId: '',
   platforms: ['WINDOWS'],
   latestVersion: '1.0.0',
@@ -151,6 +153,7 @@ export default function AdminApplicationsPage() {
       logoUrl: app.logoUrl ?? '',
       promoImageUrl: app.promoImageUrl ?? '',
       screenshots: (app.screenshots ?? []).join('\n'),
+      installationVideoUrl: app.installationVideoUrl ?? '',
       categoryId: app.categoryId ?? '',
       platforms: app.platforms.length > 0 ? app.platforms : ['WINDOWS'],
       latestVersion: app.latestVersion,
@@ -203,6 +206,7 @@ export default function AdminApplicationsPage() {
           .split(/[\n,]+/)
           .map((url) => url.trim())
           .filter(Boolean),
+        installationVideoUrl: form.installationVideoUrl.trim(),
         categoryId: form.categoryId || null,
         platforms: form.platforms,
         latestVersion: form.latestVersion.trim(),
@@ -666,16 +670,31 @@ export default function AdminApplicationsPage() {
               <ImageUpload
                 value={form.screenshots}
                 onImagesChange={urls => {
-                  // Screenshots: join URLs with newlines, max 12
-                  const urlsArray = urls.filter((u: string) => u.trim()).slice(0, 12);
+                  // Screenshots keep the admin-defined order (drag to reorder).
+                  const urlsArray = urls.filter((u: string) => u.trim()).slice(0, 30);
                   set('screenshots', urlsArray.join('\n'));
                 }}
-                placeholder="Screenshot URLs"
+                placeholder="Application screenshots"
                 maxSize={5 * 1024 * 1024} // 5MB
-                maxFiles={12}
+                maxFiles={30}
+                reorderable
                 showRemove={form.screenshots.trim() !== ''}
                 removeLabel="Remove screenshots"
               />
+              <Field
+                label="Installation video (YouTube)"
+                htmlFor="app-install-video"
+                error={err('installationVideoUrl')}
+                hint="Optional. Watch, youtu.be or embed link; shown above the screenshots."
+              >
+                <input
+                  id="app-install-video"
+                  value={form.installationVideoUrl}
+                  onChange={(event) => set('installationVideoUrl', event.target.value)}
+                  placeholder="https://www.youtube.com/watch?v=…"
+                  className="input"
+                />
+              </Field>
               <Field label="Developer name" htmlFor="app-developer" error={err('developerName')}>
                 <input id="app-developer" value={form.developerName} onChange={(event) => set('developerName', event.target.value)} className="input" />
               </Field>

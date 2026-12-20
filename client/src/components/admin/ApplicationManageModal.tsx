@@ -29,6 +29,7 @@ import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatBytes, formatDate, cn, providerLabel } from '@/lib/utils';
 import { Badge, ConfirmDialog, Field, InlineError, Modal, Spinner, Toggle } from '@/components/ui';
+import { FileSizeInput } from './FileSizeInput';
 import { errorMessage } from '@/components/admin/AdminShell';
 import type {
   AdminApplication,
@@ -93,14 +94,6 @@ const EMPTY_SOURCE: SourceForm = {
   fileSizeBytes: '',
   sortOrder: 0,
 };
-
-function parseSize(value: string): number | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed < 0) return null;
-  return Math.round(parsed);
-}
 
 function CheckBadge({ source }: { source: AdminDownloadSource }) {
   if (!source.lastCheckedAt) return <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Not checked</span>;
@@ -173,6 +166,7 @@ export function ApplicationManageModal({
   const [versionForm, setVersionForm] = useState<VersionForm>(EMPTY_VERSION);
   const [versionErrors, setVersionErrors] = useState<Record<string, string[]>>({});
   const [versionError, setVersionError] = useState<string | null>(null);
+  const [versionSizeError, setVersionSizeError] = useState<string | null>(null);
   const [deleteVersionTarget, setDeleteVersionTarget] = useState<ApplicationVersion | null>(null);
 
   function openCreateVersion() {
@@ -180,6 +174,7 @@ export function ApplicationManageModal({
     setVersionForm(EMPTY_VERSION);
     setVersionErrors({});
     setVersionError(null);
+    setVersionSizeError(null);
     setVersionModalOpen(true);
   }
 
@@ -194,15 +189,17 @@ export function ApplicationManageModal({
     });
     setVersionErrors({});
     setVersionError(null);
+    setVersionSizeError(null);
     setVersionModalOpen(true);
   }
 
   const saveVersionMutation = useMutation({
     mutationFn: async () => {
+      if (versionSizeError) throw new Error(versionSizeError);
       const payload = {
         version: versionForm.version.trim(),
         releaseDate: versionForm.releaseDate || null,
-        fileSizeBytes: parseSize(versionForm.fileSizeBytes),
+        fileSizeBytes: versionForm.fileSizeBytes === '' ? null : Number(versionForm.fileSizeBytes),
         isLatest: versionForm.isLatest,
         releaseNotes: versionForm.releaseNotes.trim() || null,
       };
@@ -241,6 +238,7 @@ export function ApplicationManageModal({
   const [sourceForm, setSourceForm] = useState<SourceForm>(EMPTY_SOURCE);
   const [sourceErrors, setSourceErrors] = useState<Record<string, string[]>>({});
   const [sourceError, setSourceError] = useState<string | null>(null);
+  const [sourceSizeError, setSourceSizeError] = useState<string | null>(null);
   const [deleteSourceTarget, setDeleteSourceTarget] = useState<AdminDownloadSource | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [checkResult, setCheckResult] = useState<SourceCheckResult | null>(null);
@@ -250,6 +248,7 @@ export function ApplicationManageModal({
     setSourceForm({ ...EMPTY_SOURCE, sortOrder: sources.length, versionId: versions.find((v) => v.isLatest)?.id ?? '' });
     setSourceErrors({});
     setSourceError(null);
+    setSourceSizeError(null);
     setSourceModalOpen(true);
   }
 
@@ -258,11 +257,13 @@ export function ApplicationManageModal({
     setSourceForm(sourceToForm(source));
     setSourceErrors({});
     setSourceError(null);
+    setSourceSizeError(null);
     setSourceModalOpen(true);
   }
 
   const saveSourceMutation = useMutation({
     mutationFn: async () => {
+      if (sourceSizeError) throw new Error(sourceSizeError);
       const payload = {
         label: sourceForm.label.trim(),
         provider: sourceForm.provider,
@@ -271,7 +272,7 @@ export function ApplicationManageModal({
         versionId: sourceForm.versionId || null,
         isActive: sourceForm.isActive,
         isPrimary: sourceForm.isPrimary,
-        fileSizeBytes: parseSize(sourceForm.fileSizeBytes),
+        fileSizeBytes: sourceForm.fileSizeBytes === '' ? null : Number(sourceForm.fileSizeBytes),
         sortOrder: Number(sourceForm.sortOrder) || 0,
       };
       if (editingSource) {
@@ -616,8 +617,13 @@ export function ApplicationManageModal({
             <Field label="Release date" htmlFor="version-date" error={versionErr('releaseDate')}>
               <input id="version-date" type="date" value={versionForm.releaseDate} onChange={(event) => setVersionForm((p) => ({ ...p, releaseDate: event.target.value }))} className="input" />
             </Field>
-            <Field label="File size (bytes)" htmlFor="version-size" error={versionErr('fileSizeBytes')} hint="Optional. Shown next to the version.">
-              <input id="version-size" type="number" min={0} value={versionForm.fileSizeBytes} onChange={(event) => setVersionForm((p) => ({ ...p, fileSizeBytes: event.target.value }))} className="input" placeholder="e.g. 48234496" />
+            <Field label="File size" htmlFor="version-size" error={versionErr('fileSizeBytes') ?? versionSizeError ?? undefined} hint="Optional. Shown next to the version.">
+              <FileSizeInput
+                id="version-size"
+                value={versionForm.fileSizeBytes}
+                onChange={(bytes) => setVersionForm((p) => ({ ...p, fileSizeBytes: bytes }))}
+                onValidationChange={setVersionSizeError}
+              />
             </Field>
             <div className="flex items-end pb-1">
               <Toggle id="version-latest" checked={versionForm.isLatest} onChange={(next) => setVersionForm((p) => ({ ...p, isLatest: next }))} label="Latest release" description="Shown as the current version on the site." />
@@ -719,8 +725,13 @@ export function ApplicationManageModal({
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="File size (bytes)" htmlFor="source-size" error={sourceErr('fileSizeBytes')}>
-              <input id="source-size" type="number" min={0} value={sourceForm.fileSizeBytes} onChange={(event) => setSourceForm((p) => ({ ...p, fileSizeBytes: event.target.value }))} className="input" />
+            <Field label="File size" htmlFor="source-size" error={sourceErr('fileSizeBytes') ?? sourceSizeError ?? undefined} hint="Each mirror keeps its own size.">
+              <FileSizeInput
+                id="source-size"
+                value={sourceForm.fileSizeBytes}
+                onChange={(bytes) => setSourceForm((p) => ({ ...p, fileSizeBytes: bytes }))}
+                onValidationChange={setSourceSizeError}
+              />
             </Field>
             <Field label="Sort order" htmlFor="source-order" error={sourceErr('sortOrder')}>
               <input id="source-order" type="number" min={0} value={sourceForm.sortOrder} onChange={(event) => setSourceForm((p) => ({ ...p, sortOrder: Number(event.target.value) }))} className="input" />

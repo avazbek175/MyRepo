@@ -82,6 +82,7 @@ const en = {
   'apps.releaseDate': 'Released',
   'apps.fileSize': 'Size',
   'apps.screenshots': 'Screenshots',
+  'apps.installationVideo': 'Installation video',
   'apps.requirements': 'System requirements',
   'apps.changelog': 'Changelog',
   'apps.related': 'Similar applications',
