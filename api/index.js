@@ -10,12 +10,9 @@
 import app from '../server/dist/vercel.js';
 
 export default function handler(req, res) {
-  // Vercel rewrites /api/* to this function. The original request URL is
-  // normally preserved, but if a rewrite ever hands us a bare path we restore
-  // the /api prefix so the Express routers (mounted at /api/v1) still match.
-  const url = req.url || '/';
-  if (!url.startsWith('/api')) {
-    req.url = `/api${url.startsWith('/') ? '' : '/'}${url}`;
-  }
+  // Vercel preserves the original request URL when it rewrites requests to this
+  // function (including /robots.txt and /sitemap.xml), so the URL must not be
+  // rewritten here. Express routes on the real path: /api/v1/* for the API and
+  // /robots.txt, /sitemap.xml for SEO.
   return app(req, res);
 }
