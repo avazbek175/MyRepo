@@ -257,7 +257,7 @@ export default function SeoPage() {
               <input id="seo-keywords" value={form.keywords} onChange={(event) => set('keywords', event.target.value)} className="input" />
             </Field>
             <Field label="Canonical URL" htmlFor="seo-canonical" error={err('canonicalUrl')}>
-              <input id="seo-canonical" value={form.canonicalUrl} onChange={(event) => set('canonicalUrl', event.target.value)} placeholder="https://avazbek.dev/projects" className="input" />
+              <input id="seo-canonical" value={form.canonicalUrl} onChange={(event) => set('canonicalUrl', event.target.value)} placeholder="https://avazbeksobirov.uz/projects" className="input" />
             </Field>
 <ImageUpload
   value={form.ogImageUrl}
