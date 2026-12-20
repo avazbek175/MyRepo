@@ -51,12 +51,12 @@ export default function HomePage() {
   const stats = hero?.stats ?? [];
   const heroTitle = pick(hero?.title, locale) || settings?.profileName || settings?.siteName || '';
   const heroAccent = pick(hero?.titleAccent, locale);
-  const primaryCta = pick(hero?.primaryCta, locale);
-  const secondaryCta = pick(hero?.secondaryCta, locale);
+  const primaryCta = pick(hero?.primaryCta, locale) || t('home.heroProjects');
+  const secondaryCta = pick(hero?.secondaryCta, locale) || t('home.heroApps');
   const scrollHint = pick(hero?.scrollHint, locale);
   const ctaTitle = pick(home?.ctaTitle, locale);
   const ctaDescription = pick(home?.ctaDescription, locale);
-  const ctaButton = pick(home?.ctaButton, locale);
+  const ctaButton = pick(home?.ctaButton, locale) || t('nav.contact');
   const showCta = Boolean(ctaTitle || ctaDescription || ctaButton || settings?.resumeUrl);
 
   return (
@@ -106,8 +106,8 @@ export default function HomePage() {
               </motion.h1>
 
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.18 }}>
-                <p className="mt-7 font-display text-lg font-medium text-ink/90 sm:text-xl">{pick(hero.subtitle, locale)}</p>
-                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">{pick(hero.description, locale)}</p>
+                <p className="mt-7 font-display text-lg font-medium text-ink/90 sm:text-xl">{pick(hero?.subtitle, locale) || settings?.profileTitle || ''}</p>
+                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">{pick(hero?.description, locale) || settings?.siteDescription || ''}</p>
               </motion.div>
 
               <motion.div
@@ -117,10 +117,10 @@ export default function HomePage() {
                 className="mt-9 flex flex-wrap items-center gap-3"
               >
                 <Link to="/projects" className="btn-primary px-6 py-3.5">
-                  {pick(hero.primaryCta, locale)} <ArrowRight className="h-4 w-4" />
+                  {primaryCta} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/applications" className="btn-secondary px-6 py-3.5">
-                  <Download className="h-4 w-4 text-accent" /> {pick(hero.secondaryCta, locale)}
+                  <Download className="h-4 w-4 text-accent" /> {secondaryCta}
                 </Link>
               </motion.div>
 
@@ -240,7 +240,7 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="panel flex flex-col items-center gap-2 px-6 py-12 text-center">
-              <p className="text-sm text-muted">No featured projects yet. Browse the full portfolio.</p>
+              <p className="text-sm text-muted">{t('home.projectsEmpty')}</p>
               <Link to="/projects" className="btn-secondary btn-sm mt-1">
                 {t('common.viewAll')} <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -269,7 +269,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="panel flex flex-col items-center gap-2 px-6 py-12 text-center">
-                <p className="text-sm text-muted">Applications are being prepared for release.</p>
+                <p className="text-sm text-muted">{t('home.appsEmpty')}</p>
                 <Link to="/applications" className="btn-secondary btn-sm mt-1">
                   {t('common.viewAll')} <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
@@ -387,7 +387,7 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="panel flex flex-col items-center gap-2 px-6 py-12 text-center">
-              <p className="text-sm text-muted">First articles are on the way.</p>
+              <p className="text-sm text-muted">{t('home.blogEmpty')}</p>
             </div>
           )}
         </div>
@@ -400,13 +400,13 @@ export default function HomePage() {
           <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-[90px]" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <p className="eyebrow">Next step</p>
+              <p className="eyebrow">{t('home.nextStep')}</p>
               <h2 className="display-title mt-3 text-balance text-3xl leading-[1.08] sm:text-4xl lg:text-5xl">{pick(home.ctaTitle, locale)}</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-muted sm:text-base">{pick(home.ctaDescription, locale)}</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link to="/contact" className="btn-primary px-6 py-3.5">
-                {pick(home.ctaButton, locale)} <ArrowRight className="h-4 w-4" />
+                {ctaButton} <ArrowRight className="h-4 w-4" />
               </Link>
               {settings?.resumeUrl ? (
                 <a href={settings.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary px-6 py-3.5">

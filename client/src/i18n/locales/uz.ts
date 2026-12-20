@@ -166,6 +166,24 @@ const uz: Record<TranslationKey, string> = {
   'error.title': 'Bizning tomonda nimadir xato ketdi.',
   'error.text': 'Sahifani yuklab bo‘lmadi. Qayta urinib ko‘ring — muammo takrorlansa, birozdan so‘ng kiring.',
   'error.retry': 'Qayta yuklash',
+
+  'nav.primary': 'Asosiy',
+  'nav.mobile': 'Mobil menyu',
+  'nav.contact': 'Keling gaplashamiz',
+  'a11y.skipToContent': 'Asosiy kontentga o‘tish',
+  'common.loadingPortfolio': 'Portfolio yuklanmoqda…',
+  'footer.explore': 'Bo‘limlar',
+  'footer.contact': 'Bog‘lanish',
+  'legal.privacy': 'Maxfiylik',
+  'legal.terms': 'Shartlar',
+  'home.projectsEmpty': 'Hozircha tanlangan loyihalar yo‘q. To‘liq portfolioni ko‘rib chiqing.',
+  'home.appsEmpty': 'Ilovalar chiqarilishga tayyorlanmoqda.',
+  'home.blogEmpty': 'Birinchi maqolalar tayyorlanmoqda.',
+  'home.nextStep': 'Keyingi qadam',
+  'home.heroProjects': 'Loyihalarni ko‘rish',
+  'home.heroApps': 'Ilovalarni ko‘rish',
+  'about.bio': 'Tarjimai hol',
+  'about.toolkit': 'Vositalar',
 };
 
 export default uz;

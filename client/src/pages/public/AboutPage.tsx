@@ -75,7 +75,7 @@ export default function AboutPage() {
           </motion.div>
 
           <div className="pt-4 lg:pt-0">
-            <p className="eyebrow">Bio</p>
+            <p className="eyebrow">{t('about.bio')}</p>
             <div className="mt-4 space-y-5 text-[16px] leading-[1.85] text-ink/85">
               {pick(about.bio, locale)
                 .split(/\n{2,}/)
@@ -139,7 +139,7 @@ export default function AboutPage() {
       {/* skills */}
       {skillGroups.length > 0 ? (
         <section className="container-x py-16 sm:py-20">
-          <p className="eyebrow">Toolkit</p>
+          <p className="eyebrow">{t('about.toolkit')}</p>
           <h2 className="display-title mt-3 text-3xl sm:text-4xl">{t('about.skills')}</h2>
           <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {skillGroups.map(([category, list]) => (

@@ -166,6 +166,24 @@ const ru: Record<TranslationKey, string> = {
   'error.title': 'На нашей стороне что-то сломалось.',
   'error.text': 'Не удалось загрузить страницу. Попробуйте ещё раз — если проблема повторяется, зайдите чуть позже.',
   'error.retry': 'Перезагрузить',
+
+  'nav.primary': 'Основная',
+  'nav.mobile': 'Мобильное меню',
+  'nav.contact': 'Давайте поговорим',
+  'a11y.skipToContent': 'Перейти к содержимому',
+  'common.loadingPortfolio': 'Загрузка портфолио…',
+  'footer.explore': 'Разделы',
+  'footer.contact': 'Контакты',
+  'legal.privacy': 'Конфиденциальность',
+  'legal.terms': 'Условия',
+  'home.projectsEmpty': 'Избранных проектов пока нет. Посмотрите всё портфолио.',
+  'home.appsEmpty': 'Приложения готовятся к выпуску.',
+  'home.blogEmpty': 'Первые статьи уже готовятся.',
+  'home.nextStep': 'Следующий шаг',
+  'home.heroProjects': 'Смотреть проекты',
+  'home.heroApps': 'Смотреть приложения',
+  'about.bio': 'О себе',
+  'about.toolkit': 'Инструменты',
 };
 
 export default ru;

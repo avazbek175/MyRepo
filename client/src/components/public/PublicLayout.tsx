@@ -43,9 +43,16 @@ export function SocialIcon({ icon, className }: { icon: string; className?: stri
   return <Icon className={className} aria-hidden="true" />;
 }
 
+/** Pure selector used by the header/footer navs (also covered by tests). */
+export function selectNavItems(items: NavigationItem[], location: 'HEADER' | 'FOOTER'): NavigationItem[] {
+  return items
+    .filter((item) => item.location === location && item.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
 function useNavItems(location: 'HEADER' | 'FOOTER'): NavigationItem[] {
   const { navigation } = useSite();
-  return navigation.filter((item) => item.location === location && item.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+  return selectNavItems(navigation, location);
 }
 
 function Brand({ siteName }: { siteName: string }) {
@@ -116,8 +123,10 @@ function isExternal(url: string): boolean {
 function DesktopNav() {
   const items = useNavItems('HEADER');
   const { locale } = useSite();
+  const { t } = useT();
+  if (items.length === 0) return null;
   return (
-    <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+    <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.primary')}>
       {items.map((item) => {
         const label = pickField(item, 'label', locale);
         if (isExternal(item.url)) {
@@ -200,7 +209,7 @@ function MobileMenu({ open, onClose, onOpenContact }: { open: boolean; onClose: 
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <nav className="mt-7 flex flex-col gap-1" aria-label="Mobile">
+            <nav className="mt-7 flex flex-col gap-1" aria-label={t('nav.mobile')}>
               {items.map((item, index) => {
                 const label = pickField(item, 'label', locale);
                 const baseClass =
@@ -245,7 +254,7 @@ function MobileMenu({ open, onClose, onOpenContact }: { open: boolean; onClose: 
                   onOpenContact();
                 }}
               >
-                {settings?.email ? 'Email' : 'Contact'} <ArrowUpRight className="h-3.5 w-3.5" />
+                {t('nav.contact')} <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </motion.div>
@@ -288,25 +297,29 @@ function Footer() {
             ) : null}
           </div>
           <div>
-            <p className="eyebrow">Explore</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {items.map((item) => (
-                <li key={item.id}>
-                  {isExternal(item.url) ? (
-                    <a href={item.url} className="text-muted transition-colors hover:text-ink" target={item.openInNewTab ? '_blank' : undefined} rel="noopener noreferrer">
-                      {pickField(item, 'label', locale)}
-                    </a>
-                  ) : (
-                    <Link to={item.url} className="text-muted transition-colors hover:text-ink">
-                      {pickField(item, 'label', locale)}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {items.length > 0 ? (
+              <>
+                <p className="eyebrow">{t('footer.explore')}</p>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      {isExternal(item.url) ? (
+                        <a href={item.url} className="text-muted transition-colors hover:text-ink" target={item.openInNewTab ? '_blank' : undefined} rel="noopener noreferrer">
+                          {pickField(item, 'label', locale)}
+                        </a>
+                      ) : (
+                        <Link to={item.url} className="text-muted transition-colors hover:text-ink">
+                          {pickField(item, 'label', locale)}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </div>
           <div>
-            <p className="eyebrow">Contact</p>
+            <p className="eyebrow">{t('footer.contact')}</p>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
               {settings?.email ? (
                 <li>
@@ -319,13 +332,13 @@ function Footer() {
               {settings?.location ? <li>{settings.location}</li> : null}
               <li className="flex flex-wrap gap-x-4 gap-y-2 pt-1 text-xs">
                 <Link to="/privacy" className="transition-colors hover:text-ink">
-                  {t('legal.privacy', { defaultValue: 'Privacy' })}
+                  {t('legal.privacy')}
                 </Link>
                 <Link to="/terms" className="transition-colors hover:text-ink">
-                  {t('legal.terms', { defaultValue: 'Terms' })}
+                  {t('legal.terms')}
                 </Link>
                 <Link to="/admin" className="font-mono uppercase tracking-[0.14em] transition-colors hover:text-ink">
-                  Admin
+                  {t('common.admin')}
                 </Link>
               </li>
             </ul>
@@ -379,7 +392,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <PageLoader label="Loading portfolio…" />
+        <PageLoader label={t('common.loadingPortfolio')} />
       </div>
     );
   }
@@ -403,7 +416,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-ink"
       >
-        Skip to content
+        {t('a11y.skipToContent')}
       </a>
       <header
         className={cn(
@@ -421,7 +434,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             {settings.email ? (
               <a href={`mailto:${settings.email}`} className="btn-primary btn-sm hidden md:inline-flex">
-                {t('nav.contact', { defaultValue: 'Let’s talk' })}
+                {t('nav.contact')}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             ) : null}

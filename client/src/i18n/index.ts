@@ -34,7 +34,7 @@ if (!i18n.isInitialized) {
       ru: { translation: ru },
     },
     lng: getStoredLocale() ?? DEFAULT_LOCALE,
-    fallbackLng: 'en',
+    fallbackLng: DEFAULT_LOCALE,
     supportedLngs: [...LOCALES],
     keySeparator: false,
     nsSeparator: false,

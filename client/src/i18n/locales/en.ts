@@ -164,6 +164,24 @@ const en = {
   'error.title': 'Something broke on our side.',
   'error.text': 'The page could not be loaded. Please retry — if the problem persists, come back a little later.',
   'error.retry': 'Reload',
+
+  'nav.primary': 'Primary',
+  'nav.mobile': 'Mobile',
+  'nav.contact': 'Let’s talk',
+  'a11y.skipToContent': 'Skip to content',
+  'common.loadingPortfolio': 'Loading portfolio…',
+  'footer.explore': 'Explore',
+  'footer.contact': 'Contact',
+  'legal.privacy': 'Privacy',
+  'legal.terms': 'Terms',
+  'home.projectsEmpty': 'No featured projects yet. Browse the full portfolio.',
+  'home.appsEmpty': 'Applications are being prepared for release.',
+  'home.blogEmpty': 'First articles are on the way.',
+  'home.nextStep': 'Next step',
+  'home.heroProjects': 'View projects',
+  'home.heroApps': 'Browse applications',
+  'about.bio': 'Bio',
+  'about.toolkit': 'Toolkit',
 } as const;
 
 export default en;

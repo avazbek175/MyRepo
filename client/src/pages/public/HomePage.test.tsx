@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import HomePage from './HomePage';
+import uz from '@/i18n/locales/uz';
 
 // Empty production CMS: settings singleton exists, but no content blocks,
 // translations, projects, skills, experiences or posts have been created yet.
@@ -93,6 +94,6 @@ describe('HomePage with empty production CMS content', () => {
     renderHome();
     const heading = await screen.findByRole('heading', { level: 1 });
     expect(heading.textContent).toContain('Avazbek');
-    expect(await screen.findByText(/No featured projects yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(uz['home.projectsEmpty'])).toBeInTheDocument();
   });
 });

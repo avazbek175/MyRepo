@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Inbox, Loader2, RefreshCw, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n';
 
 /* ------------------------------- feedback ------------------------------- */
 
@@ -9,17 +10,18 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn('h-4 w-4 animate-spin', className)} aria-hidden="true" />;
 }
 
-export function PageLoader({ label = 'Loading…' }: { label?: string }) {
+export function PageLoader({ label }: { label?: string }) {
+  const { t } = useT();
   return (
     <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-muted" role="status">
       <Spinner className="h-6 w-6 text-accent" />
-      <span className="font-mono text-xs uppercase tracking-[0.2em]">{label}</span>
+      <span className="font-mono text-xs uppercase tracking-[0.2em]">{label ?? t('common.loading')}</span>
     </div>
   );
 }
 
 export function ErrorState({
-  title = 'Something went wrong',
+  title,
   message,
   onRetry,
   className,
@@ -29,16 +31,17 @@ export function ErrorState({
   onRetry?: () => void;
   className?: string;
 }) {
+  const { t } = useT();
   return (
     <div className={cn('panel flex flex-col items-center gap-3 px-6 py-12 text-center', className)} role="alert">
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-danger/10 text-danger">
         <AlertTriangle className="h-5 w-5" />
       </span>
-      <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
+      <h3 className="font-display text-lg font-semibold text-ink">{title ?? t('common.error')}</h3>
       {message ? <p className="max-w-md text-sm text-muted">{message}</p> : null}
       {onRetry ? (
         <button type="button" className="btn-secondary btn-sm mt-2" onClick={onRetry}>
-          <RefreshCw className="h-3.5 w-3.5" /> Try again
+          <RefreshCw className="h-3.5 w-3.5" /> {t('common.retry')}
         </button>
       ) : null}
     </div>
