@@ -304,7 +304,7 @@ model Application {
   categoryId         String?   @map("category_id") @db.Uuid
   platforms          Platform[] @default([])
   latestVersion      String    @map("latest_version")
-  fileSizeBytes      Int?      @map("file_size_bytes")
+  fileSizeBytes      BigInt?   @map("file_size_bytes")
   releaseDate        DateTime? @map("release_date")
   changelog          String?
   systemRequirements String?   @map("system_requirements")
@@ -339,7 +339,7 @@ model ApplicationVersion {
   version       String
   releaseNotes  String?   @map("release_notes")
   releaseDate   DateTime? @map("release_date")
-  fileSizeBytes Int?      @map("file_size_bytes")
+  fileSizeBytes BigInt?   @map("file_size_bytes")
   isLatest      Boolean   @default(false) @map("is_latest")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
@@ -364,7 +364,7 @@ model ApplicationDownloadSource {
   platform        Platform         @default(OTHER)
   isActive        Boolean          @default(true) @map("is_active")
   isPrimary       Boolean          @default(false) @map("is_primary")
-  fileSizeBytes   Int?             @map("file_size_bytes")
+  fileSizeBytes   BigInt?          @map("file_size_bytes")
   sortOrder       Int              @default(0) @map("sort_order")
   lastCheckedAt   DateTime?        @map("last_checked_at")
   lastCheckStatus String?          @map("last_check_status")

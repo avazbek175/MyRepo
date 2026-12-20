@@ -3,6 +3,12 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'uz';
 export const LOCALE_LABELS: Record<Locale, string> = { uz: "O'zbekcha", en: 'English', ru: 'Русский' };
 
+/**
+ * Maximum application file-size metadata (100 GiB). This is a metadata limit
+ * only - it does not raise any hosting or upload limit.
+ */
+export const MAX_APPLICATION_FILE_SIZE_BYTES = 100 * 1024 ** 3;
+
 export const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'EDITOR'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {

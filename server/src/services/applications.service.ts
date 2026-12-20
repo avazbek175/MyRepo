@@ -51,11 +51,31 @@ const publicInclude = {
 
 /* ----------------------------- DTOs ----------------------------- */
 
+/**
+ * Prisma BigInt file sizes -> JSON-safe numbers. The 100 GiB metadata limit is
+ * far below Number.MAX_SAFE_INTEGER, so the conversion is exact.
+ */
+export function fileSizeToNumber(value: bigint | number | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  return typeof value === 'bigint' ? Number(value) : value;
+}
+
+function toAdminVersion<T extends ApplicationVersion & { _count?: { downloadSources: number } }>(version: T) {
+  return { ...version, fileSizeBytes: fileSizeToNumber(version.fileSizeBytes) };
+}
+
+function toAdminSource<T extends ApplicationDownloadSource & { version?: { id: string; version: string } | null }>(source: T) {
+  return { ...source, fileSizeBytes: fileSizeToNumber(source.fileSizeBytes) };
+}
+
 export function toAdminApplication(app: AppWithRelations) {
   return {
     ...app,
+    fileSizeBytes: fileSizeToNumber(app.fileSizeBytes),
     screenshots: app.screenshots ?? [],
     platforms: app.platforms ?? [],
+    versions: app.versions.map(toAdminVersion),
+    downloadSources: app.downloadSources.map(toAdminSource),
   };
 }
 
@@ -80,7 +100,7 @@ export function toPublicApplication(app: AppWithRelations) {
     category: app.category ? { id: app.category.id, slug: app.category.slug, name: app.category.name, nameEn: app.category.nameEn, nameRu: app.category.nameRu } : null,
     platforms: app.platforms ?? [],
     latestVersion: app.latestVersion,
-    fileSizeBytes: app.fileSizeBytes,
+    fileSizeBytes: fileSizeToNumber(app.fileSizeBytes),
     releaseDate: app.releaseDate,
     changelog: app.changelog,
     systemRequirements: app.systemRequirements,
@@ -97,7 +117,7 @@ export function toPublicApplication(app: AppWithRelations) {
       version: v.version,
       releaseNotes: v.releaseNotes,
       releaseDate: v.releaseDate,
-      fileSizeBytes: v.fileSizeBytes,
+      fileSizeBytes: fileSizeToNumber(v.fileSizeBytes),
       isLatest: v.isLatest,
     })),
     downloadSources: app.downloadSources.map((s) => ({
@@ -107,7 +127,7 @@ export function toPublicApplication(app: AppWithRelations) {
       platform: s.platform,
       versionId: s.versionId,
       isPrimary: s.isPrimary,
-      fileSizeBytes: s.fileSizeBytes,
+      fileSizeBytes: fileSizeToNumber(s.fileSizeBytes),
       sortOrder: s.sortOrder,
     })),
   };
@@ -277,11 +297,12 @@ async function ensureApplication(appId: string) {
 
 export async function listVersions(appId: string) {
   await ensureApplication(appId);
-  return prisma.applicationVersion.findMany({
+  const items = await prisma.applicationVersion.findMany({
     where: { applicationId: appId },
     orderBy: [{ isLatest: 'desc' }, { releaseDate: 'desc' }, { createdAt: 'desc' }],
     include: { _count: { select: { downloadSources: true } } },
   });
+  return items.map(toAdminVersion);
 }
 
 export async function createVersion(appId: string, input: VersionInput) {
@@ -318,7 +339,7 @@ export async function createVersion(appId: string, input: VersionInput) {
         },
       });
     }
-    return version;
+    return toAdminVersion(version);
   });
 }
 
@@ -359,7 +380,7 @@ export async function updateVersion(appId: string, versionId: string, input: Ver
         },
       });
     }
-    return updated;
+    return toAdminVersion(updated);
   });
 }
 
@@ -393,11 +414,12 @@ export async function deleteVersion(appId: string, versionId: string) {
 
 export async function listSources(appId: string) {
   await ensureApplication(appId);
-  return prisma.applicationDownloadSource.findMany({
+  const items = await prisma.applicationDownloadSource.findMany({
     where: { applicationId: appId },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     include: { version: { select: { id: true, version: true } } },
   });
+  return items.map(toAdminSource);
 }
 
 async function assertVersionBelongsToApp(appId: string, versionId: string | null | undefined) {
@@ -431,7 +453,7 @@ export async function createSource(appId: string, input: DownloadSourceInput) {
         sortOrder: input.sortOrder,
       },
       include: { version: { select: { id: true, version: true } } },
-    });
+    }).then(toAdminSource);
   });
 }
 
@@ -465,7 +487,7 @@ export async function updateSource(appId: string, sourceId: string, input: Downl
           : {}),
       },
       include: { version: { select: { id: true, version: true } } },
-    });
+    }).then(toAdminSource);
   });
 }
 
@@ -500,7 +522,7 @@ export async function checkSource(appId: string, sourceId: string) {
       lastCheckMessage: result.message,
     },
   });
-  return { ...result, checkedAt, source: updated };
+  return { ...result, checkedAt, source: toAdminSource(updated) };
 }
 
 /* ----------------------------- public ----------------------------- */

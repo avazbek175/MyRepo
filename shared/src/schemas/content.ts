@@ -5,6 +5,7 @@ import {
   DOWNLOAD_PROVIDERS,
   FONT_FAMILIES,
   LOCALES,
+  MAX_APPLICATION_FILE_SIZE_BYTES,
   NAV_LOCATIONS,
   PLATFORMS,
   SOCIAL_ICON_KEYS,
@@ -334,7 +335,7 @@ export const applicationSchema = z.object({
   latestVersion: z.string().trim().min(1).max(40),
   fileSizeBytes: z.preprocess(
     (v) => (v === '' || v === undefined ? null : v),
-    z.coerce.number().int().min(0).max(2_147_000_000).nullable(),
+    z.coerce.number().int().min(0).max(MAX_APPLICATION_FILE_SIZE_BYTES).nullable(),
   ),
   releaseDate: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? null : v),
@@ -383,7 +384,7 @@ export const applicationVersionSchema = z.object({
   ),
   fileSizeBytes: z.preprocess(
     (v) => (v === '' || v === undefined ? null : v),
-    z.coerce.number().int().min(0).max(2_147_000_000).nullable(),
+    z.coerce.number().int().min(0).max(MAX_APPLICATION_FILE_SIZE_BYTES).nullable(),
   ),
   isLatest: z.boolean().default(false),
 });
@@ -402,7 +403,7 @@ export const downloadSourceSchema = z
     isPrimary: z.boolean().default(false),
     fileSizeBytes: z.preprocess(
       (v) => (v === '' || v === undefined ? null : v),
-      z.coerce.number().int().min(0).max(2_147_000_000).nullable(),
+      z.coerce.number().int().min(0).max(MAX_APPLICATION_FILE_SIZE_BYTES).nullable(),
     ),
     sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
   })

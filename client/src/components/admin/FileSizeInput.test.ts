@@ -35,13 +35,20 @@ describe('parseFileSize', () => {
     expect(parseFileSize('1.2.3', 'MB').error).toBeTruthy();
   });
 
-  it('enforces the 2,147,000,000 byte maximum after conversion', () => {
-    expect(MAX_APPLICATION_FILE_SIZE_BYTES).toBe(2_147_000_000);
-    expect(parseFileSize('2', 'GB').error).toBeTruthy();
-    expect(parseFileSize('2048', 'MB').error).toBeTruthy();
-    expect(parseFileSize('2047', 'MB').error).toBeNull();
-    expect(parseFileSize('2047.99', 'MB').error).toBeTruthy();
-    expect(parseFileSize('2047', 'MB').bytes).toBeLessThanOrEqual(MAX_APPLICATION_FILE_SIZE_BYTES);
+  it('supports 2, 5, 10 and 100 GB values', () => {
+    const GB = 1024 ** 3;
+    expect(parseFileSize('2', 'GB')).toEqual({ bytes: 2 * GB, error: null });
+    expect(parseFileSize('5', 'GB')).toEqual({ bytes: 5 * GB, error: null });
+    expect(parseFileSize('10', 'GB')).toEqual({ bytes: 10 * GB, error: null });
+    expect(parseFileSize('100', 'GB')).toEqual({ bytes: 100 * GB, error: null });
+  });
+
+  it('enforces the 100 GB metadata maximum after conversion', () => {
+    const GB = 1024 ** 3;
+    expect(MAX_APPLICATION_FILE_SIZE_BYTES).toBe(100 * GB);
+    expect(parseFileSize('100', 'GB').bytes).toBe(MAX_APPLICATION_FILE_SIZE_BYTES);
+    expect(parseFileSize('100.01', 'GB').error).toBeTruthy();
+    expect(parseFileSize('101', 'GB').error).toBeTruthy();
   });
 });
 
@@ -50,6 +57,8 @@ describe('bytesToFileSizeInput', () => {
     expect(bytesToFileSizeInput(512000)).toEqual({ amount: '500', unit: 'KB' });
     expect(bytesToFileSizeInput(4718592)).toEqual({ amount: '4.5', unit: 'MB' });
     expect(bytesToFileSizeInput(1610612736)).toEqual({ amount: '1.5', unit: 'GB' });
+    expect(bytesToFileSizeInput(5 * 1024 ** 3)).toEqual({ amount: '5', unit: 'GB' });
+    expect(bytesToFileSizeInput(100 * 1024 ** 3)).toEqual({ amount: '100', unit: 'GB' });
   });
 
   it('returns an empty value for unset sizes', () => {

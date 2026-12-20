@@ -6,7 +6,7 @@ import { PLATFORMS, PLATFORM_LABELS, type Platform } from '@portfolio/shared';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { formatDate, formatNumber, toDateInput, cn } from '@/lib/utils';
+import { formatDate, formatBytes, formatNumber, toDateInput, cn } from '@/lib/utils';
 import { AdminHeader, AdminQueryError, errorMessage } from '@/components/admin/AdminShell';
 import { ApplicationManageModal, FileSizeInput, ImageUpload, MAX_APPLICATION_FILE_SIZE_BYTES } from '@/components/admin';
 import { Badge, ConfirmDialog, EmptyState, Field, InlineError, Modal, Pagination, Spinner, Toggle } from '@/components/ui';
@@ -186,7 +186,7 @@ export default function AdminApplicationsPage() {
         (!Number.isInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_APPLICATION_FILE_SIZE_BYTES)
       ) {
         throw new Error(
-          `File size must be between 1 byte and ${MAX_APPLICATION_FILE_SIZE_BYTES.toLocaleString('en-US')} bytes.`,
+          `File size must be between 1 byte and ${formatBytes(MAX_APPLICATION_FILE_SIZE_BYTES)} (${MAX_APPLICATION_FILE_SIZE_BYTES.toLocaleString('en-US')} bytes).`,
         );
       }
       const payload = {

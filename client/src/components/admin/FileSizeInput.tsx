@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { MAX_APPLICATION_FILE_SIZE_BYTES as SHARED_MAX_APPLICATION_FILE_SIZE_BYTES } from '@portfolio/shared';
 import { formatBytes, formatNumber } from '@/lib/utils';
 
 export const FILE_SIZE_UNITS = ['KB', 'MB', 'GB'] as const;
 export type FileSizeUnit = (typeof FILE_SIZE_UNITS)[number];
 
 /** Keep in sync with the API schema limit (`fileSizeBytes.max`). */
-export const MAX_APPLICATION_FILE_SIZE_BYTES = 2_147_000_000;
+export const MAX_APPLICATION_FILE_SIZE_BYTES = SHARED_MAX_APPLICATION_FILE_SIZE_BYTES;
 
 const UNIT_FACTORS: Record<FileSizeUnit, number> = {
   KB: 1024,
