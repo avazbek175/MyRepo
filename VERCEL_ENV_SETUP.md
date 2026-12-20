@@ -13,7 +13,7 @@ This project is a **same-origin** deployment: the Vite SPA and the Express API a
 | `DATABASE_URL` | **Yes** | Managed PostgreSQL. Prefer the provider's **pooled** URL, e.g. `postgresql://...?sslmode=require&pgbouncer=true&connection_limit=1`. `sslmode=require` when the provider requires SSL. |
 | `JWT_ACCESS_SECRET` | **Yes** | At least 32 chars; the server enforces **≥48** when `NODE_ENV=production`. |
 | `CLIENT_ORIGIN` | **Yes** | Public site URL, e.g. `https://portfolio.example.com`. Used for CORS, sitemap, canonical/Open Graph URLs. For a Preview deployment you can set the preview alias or keep the production URL. |
-| `TRUST_PROXY` | **Yes on Vercel** | `true`, so client IPs and secure cookies behave correctly behind Vercel's proxy. |
+| `TRUST_PROXY` | No longer required on Vercel | The app automatically trusts exactly one proxy hop when `VERCEL`/`VERCEL_ENV` is present. Set `true` only for other reverse-proxy deployments. |
 | `STORAGE_DRIVER` | **Yes in production** | `telegram` or `r2`. `local` is ephemeral on Vercel and not supported for persistent media. |
 | `TELEGRAM_BOT_TOKEN` | Yes when `STORAGE_DRIVER=telegram` | Bot must be a member/admin of the target group. Server-only; never logged or returned. |
 | `TELEGRAM_MEDIA_CHAT_ID` | Yes when `STORAGE_DRIVER=telegram` | Group/channel id (negative, e.g. `-100...`). |

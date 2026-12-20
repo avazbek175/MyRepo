@@ -16,11 +16,31 @@ import { publicRouter } from './routes/public.routes.js';
 import { buildRobotsTxt, buildSitemapXml } from './services/seo.service.js';
 import { asyncHandler } from './utils/http.js';
 
+/**
+ * Resolves the Express `trust proxy` setting.
+ *
+ * Vercel terminates TLS at its edge proxy, so exactly one proxy hop is trusted
+ * when running there. Everywhere else (local development, tests, self-hosting)
+ * no proxy is trusted unless TRUST_PROXY is explicitly enabled.
+ *
+ * Trusting exactly one hop keeps `req.ip` derived from the address Vercel
+ * appended, so a client-supplied X-Forwarded-For value cannot spoof the IP used
+ * by rate limiting.
+ */
+export function resolveTrustProxy(trustProxyEnabled: boolean, isVercelRuntime: boolean): 1 | false {
+  return trustProxyEnabled || isVercelRuntime ? 1 : false;
+}
+
+function isVercelRuntime(): boolean {
+  return process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+}
+
 export function createApp(): Express {
   const app = express();
 
   app.disable('x-powered-by');
-  if (env.TRUST_PROXY) app.set('trust proxy', 1);
+  const trustProxy = resolveTrustProxy(env.TRUST_PROXY, isVercelRuntime());
+  if (trustProxy !== false) app.set('trust proxy', trustProxy);
 
   app.use(
     helmet({
