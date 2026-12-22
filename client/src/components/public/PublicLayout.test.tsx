@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PublicLayout, selectNavItems } from './PublicLayout';
 import type { NavigationItem } from '@/types/api';
@@ -131,5 +131,40 @@ describe('PublicLayout navbar', () => {
       'en',
     );
     expect(screen.getByRole('link', { name: 'Projects' })).toBeInTheDocument();
+  });
+});
+
+describe('PublicLayout mobile menu', () => {
+  const items = [navItem({ id: '1', label: 'Loyihalar', url: '/projects' })];
+
+  async function openMenu() {
+    fireEvent.click(screen.getByRole('button', { name: 'Menyu' }));
+    return screen.findByRole('dialog', { name: 'Menyu' });
+  }
+
+  it('stays open after the hamburger is pressed', async () => {
+    renderLayout(items);
+    expect(await openMenu()).toBeInTheDocument();
+  });
+
+  it('closes with the Escape key', async () => {
+    renderLayout(items);
+    await openMenu();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menyu' })).not.toBeInTheDocument());
+  });
+
+  it('closes when a navigation link is selected', async () => {
+    renderLayout(items);
+    const dialog = await openMenu();
+    fireEvent.click(within(dialog).getByRole('link', { name: /Loyihalar/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menyu' })).not.toBeInTheDocument());
+  });
+
+  it('closes when the backdrop is clicked', async () => {
+    renderLayout(items);
+    const dialog = await openMenu();
+    fireEvent.click(dialog.parentElement as HTMLElement);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menyu' })).not.toBeInTheDocument());
   });
 });

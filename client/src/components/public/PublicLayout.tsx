@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -182,6 +182,26 @@ function MobileMenu({ open, onClose, onOpenContact }: { open: boolean; onClose: 
     onClose();
   }, [location.pathname, onClose]);
 
+  // Escape closes the menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  // Lock background scrolling while the menu is open.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   return (
     <AnimatePresence>
       {open ? (
@@ -221,6 +241,7 @@ function MobileMenu({ open, onClose, onOpenContact }: { open: boolean; onClose: 
                       href={item.url}
                       target={item.openInNewTab ? '_blank' : undefined}
                       rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+                      onClick={onClose}
                       className={cn(baseClass, 'text-muted hover:bg-line/[0.04] hover:text-ink')}
                     >
                       {label}
@@ -233,6 +254,7 @@ function MobileMenu({ open, onClose, onOpenContact }: { open: boolean; onClose: 
                     key={item.id}
                     to={item.url}
                     end={item.url === '/'}
+                    onClick={onClose}
                     style={{ transitionDelay: `${index * 25}ms` }}
                     className={({ isActive }) =>
                       cn(baseClass, isActive ? 'bg-accent/10 text-ink' : 'text-muted hover:bg-line/[0.04] hover:text-ink')
@@ -358,6 +380,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const { t } = useT();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const [scrolled, setScrolled] = useState(false);
   const lastTracked = useRef<string>('');
 
@@ -441,7 +464,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="icon-btn h-9 w-9 lg:hidden"
-              onClick={() => setMenuOpen(true)}
+              onClick={() => setMenuOpen((open) => !open)}
               aria-label={t('nav.menu')}
               aria-expanded={menuOpen}
             >
@@ -452,7 +475,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </header>
       <MobileMenu
         open={menuOpen}
-        onClose={() => setMenuOpen(false)}
+        onClose={closeMenu}
         onOpenContact={() => {
           if (settings.email) window.location.href = `mailto:${settings.email}`;
         }}
