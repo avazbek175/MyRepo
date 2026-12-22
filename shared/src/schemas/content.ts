@@ -469,6 +469,16 @@ export const commandSchema = z.object({
   warning: optionalText(1000),
   warningEn: optionalText(1000),
   warningRu: optionalText(1000),
+  tutorialVideoUrl: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    z
+      .string()
+      .trim()
+      .max(2000)
+      .refine((v) => parseYouTubeVideoId(v) !== null, 'Enter a valid YouTube URL')
+      .transform((v) => normalizeYouTubeUrl(v) as string)
+      .nullable(),
+  ),
   tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
   seoTitle: optionalText(160),
   seoDescription: optionalText(300),

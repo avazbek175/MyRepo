@@ -214,6 +214,7 @@ export interface CommandSummary {
   warning: string | null;
   warningEn: string | null;
   warningRu: string | null;
+  tutorialVideoUrl: string | null;
   tags: string[];
   seoTitle: string | null;
   seoDescription: string | null;

@@ -144,6 +144,62 @@ describe('command library', () => {
     expect(fields).toHaveProperty('command');
   });
 
+  it('normalizes optional YouTube tutorial URLs and rejects untrusted ones', async () => {
+    const id = 'dQw4w9WgXcQ';
+    const inputs = [
+      `https://www.youtube.com/watch?v=${id}`,
+      `https://youtu.be/${id}`,
+      `https://www.youtube.com/shorts/${id}`,
+      `https://www.youtube.com/embed/${id}`,
+    ];
+    for (const [index, input] of inputs.entries()) {
+      const res = await request(app)
+        .post('/api/v1/admin/commands')
+        .set(bearer(session.token))
+        .send({
+          slug: `test-cmd-video-${suffix}-${index}`,
+          title: 'Video command',
+          description: 'Command with a tutorial video.',
+          command: 'echo hi',
+          tutorialVideoUrl: input,
+          tags: [],
+          published: true,
+          sortOrder: 10 + index,
+        });
+      expect(res.status).toBe(201);
+      expect(res.body.tutorialVideoUrl).toBe(`https://www.youtube.com/watch?v=${id}`);
+
+      const pub = await request(app).get(`/api/v1/public/commands/${res.body.slug}`);
+      expect(pub.body.tutorialVideoUrl).toBe(`https://www.youtube.com/watch?v=${id}`);
+    }
+
+    const invalid = await request(app)
+      .post('/api/v1/admin/commands')
+      .set(bearer(session.token))
+      .send({
+        slug: `test-cmd-video-bad-${suffix}`,
+        title: 'Bad video',
+        description: 'Command with an invalid tutorial video.',
+        command: 'echo hi',
+        tutorialVideoUrl: 'https://evil.example/embed/dQw4w9WgXcQ',
+      });
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error.details.fieldErrors).toHaveProperty('tutorialVideoUrl');
+
+    const empty = await request(app)
+      .post('/api/v1/admin/commands')
+      .set(bearer(session.token))
+      .send({
+        slug: `test-cmd-video-empty-${suffix}`,
+        title: 'No video',
+        description: 'Command without a tutorial video.',
+        command: 'echo hi',
+        tutorialVideoUrl: '',
+      });
+    expect(empty.status).toBe(201);
+    expect(empty.body.tutorialVideoUrl).toBeNull();
+  });
+
   it('blocks deleting a category that still has commands, then allows deletion', async () => {
     const blocked = await request(app).delete(`/api/v1/admin/command-categories/${categoryId}`).set(bearer(session.token));
     expect(blocked.status).toBe(409);

@@ -19,4 +19,9 @@ describe('InstallationVideo', () => {
     render(<InstallationVideo url="https://evil.example/embed/dQw4w9WgXcQ" title="Test App" />);
     expect(screen.queryByTestId('installation-video')).not.toBeInTheDocument();
   });
+
+  it('uses a custom localized heading', () => {
+    render(<InstallationVideo url="https://youtu.be/dQw4w9WgXcQ" title="Test Command" heading="Foydalanish va o‘rnatish videosi" />);
+    expect(screen.getByRole('heading', { name: 'Foydalanish va o‘rnatish videosi' })).toBeInTheDocument();
+  });
 });

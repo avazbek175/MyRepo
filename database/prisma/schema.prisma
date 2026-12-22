@@ -638,6 +638,7 @@ model Command {
   warning           String?
   warningEn         String?   @map("warning_en")
   warningRu         String?   @map("warning_ru")
+  tutorialVideoUrl  String?   @map("tutorial_video_url")
   tags              String[]  @default([])
   seoTitle          String?   @map("seo_title")
   seoDescription    String?   @map("seo_description")

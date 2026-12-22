@@ -198,6 +198,7 @@ const en = {
   'commands.prerequisites': 'Prerequisites',
   'commands.noPrerequisites': 'No special requirements.',
   'commands.warning': 'Warning',
+  'commands.tutorialVideo': 'Usage and installation video',
   'commands.safety': 'Safety',
   'commands.safetyNote': 'Only run a command when you understand what it does. Commands that delete or change data can have irreversible effects.',
   'commands.emptyTitle': 'No commands found',

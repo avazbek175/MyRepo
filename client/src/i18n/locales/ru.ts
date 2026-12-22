@@ -200,6 +200,7 @@ const ru: Record<TranslationKey, string> = {
   'commands.prerequisites': 'Требования',
   'commands.noPrerequisites': 'Особых требований нет.',
   'commands.warning': 'Предупреждение',
+  'commands.tutorialVideo': 'Видео использования и установки',
   'commands.safety': 'Безопасность',
   'commands.safetyNote': 'Используйте команду только если понимаете, что она делает. Удаляющие и изменяющие команды могут привести к необратимым последствиям.',
   'commands.emptyTitle': 'Команды не найдены',

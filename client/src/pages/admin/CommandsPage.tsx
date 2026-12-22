@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, Pencil, Plus, Search, Terminal, Trash2 } from 'lucide-react';
+import { youTubeEmbedUrl } from '@portfolio/shared';
 import { toast } from 'sonner';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -29,6 +30,7 @@ interface CommandForm {
   warning: string;
   warningEn: string;
   warningRu: string;
+  tutorialVideoUrl: string;
   tags: string;
   seoTitle: string;
   seoDescription: string;
@@ -56,6 +58,7 @@ const EMPTY_FORM: CommandForm = {
   warning: '',
   warningEn: '',
   warningRu: '',
+  tutorialVideoUrl: '',
   tags: '',
   seoTitle: '',
   seoDescription: '',
@@ -135,6 +138,7 @@ export default function AdminCommandsPage() {
       warning: command.warning ?? '',
       warningEn: command.warningEn ?? '',
       warningRu: command.warningRu ?? '',
+      tutorialVideoUrl: command.tutorialVideoUrl ?? '',
       tags: command.tags.join(', '),
       seoTitle: command.seoTitle ?? '',
       seoDescription: command.seoDescription ?? '',
@@ -423,6 +427,38 @@ export default function AdminCommandsPage() {
             <Field label="Tags" htmlFor="cmd-tags" error={err('tags')} hint="Comma separated, e.g. node, version, cli.">
               <input id="cmd-tags" value={form.tags} onChange={(event) => set('tags', event.target.value)} className="input" />
             </Field>
+            <Field
+              label="YouTube tutorial video"
+              htmlFor="cmd-video"
+              error={err('tutorialVideoUrl')}
+              hint="Optional. watch, youtu.be, embed or shorts link; shown on the public command page."
+            >
+              <input
+                id="cmd-video"
+                value={form.tutorialVideoUrl}
+                onChange={(event) => set('tutorialVideoUrl', event.target.value)}
+                placeholder="https://www.youtube.com/watch?v=…"
+                className="input font-mono text-xs"
+              />
+            </Field>
+            {form.tutorialVideoUrl.trim() ? (
+              youTubeEmbedUrl(form.tutorialVideoUrl) ? (
+                <div className="aspect-video w-full max-w-xl overflow-hidden rounded-xl border border-line/10 bg-black">
+                  <iframe
+                    src={youTubeEmbedUrl(form.tutorialVideoUrl) as string}
+                    title="Tutorial video preview"
+                    className="h-full w-full"
+                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                </div>
+              ) : (
+                <p className="text-xs text-danger" role="alert">
+                  Enter a valid YouTube URL (youtube.com/watch, youtu.be, embed or shorts).
+                </p>
+              )
+            ) : null}
           </section>
 
           <section className="space-y-4">

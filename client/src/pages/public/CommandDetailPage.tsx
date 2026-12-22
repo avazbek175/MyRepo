@@ -16,6 +16,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useT } from '@/i18n';
 import { pickField } from '@/lib/utils';
 import { Markdown } from '@/components/Markdown';
+import { InstallationVideo } from '@/components/public/InstallationVideo';
 import { CommandCodeBlock } from '@/components/public/CommandCodeBlock';
 import { Badge, ErrorState, PageLoader } from '@/components/ui';
 import type { CommandSummary } from '@/types/api';
@@ -111,6 +112,13 @@ export default function CommandDetailPage() {
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/85">{warning}</p>
         </section>
       ) : null}
+
+      <InstallationVideo
+        url={command.tutorialVideoUrl}
+        title={title}
+        heading={t('commands.tutorialVideo')}
+        className="max-w-4xl"
+      />
 
       <div className="mt-12 grid max-w-4xl gap-10 lg:grid-cols-[1.4fr_1fr]">
         <section>

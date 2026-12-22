@@ -200,6 +200,7 @@ const uz: Record<TranslationKey, string> = {
   'commands.prerequisites': 'Talablar',
   'commands.noPrerequisites': 'Maxsus talab yo‘q.',
   'commands.warning': 'Ogohlantirish',
+  'commands.tutorialVideo': 'Foydalanish va o‘rnatish videosi',
   'commands.safety': 'Xavfsizlik',
   'commands.safetyNote': 'Buyruqni faqat nima qilishini tushunganingizda ishlating. Ma’lumotlarni o‘chiruvchi yoki o‘zgartiruvchi buyruqlar qaytarilmas oqibatlarga olib kelishi mumkin.',
   'commands.emptyTitle': 'Buyruqlar topilmadi',

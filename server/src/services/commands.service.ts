@@ -53,6 +53,7 @@ export function toPublicCommand(command: CommandWithCategory) {
     warning: command.warning,
     warningEn: command.warningEn,
     warningRu: command.warningRu,
+    tutorialVideoUrl: command.tutorialVideoUrl,
     tags: command.tags ?? [],
     seoTitle: command.seoTitle,
     seoDescription: command.seoDescription,

@@ -95,6 +95,7 @@ const command = {
   warning: null,
   warningEn: null,
   warningRu: null,
+  tutorialVideoUrl: null,
   tags: ['git'],
   seoTitle: null,
   seoDescription: null,
