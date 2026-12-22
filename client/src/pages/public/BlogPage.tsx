@@ -8,6 +8,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useT } from '@/i18n';
 import { pickField, cn } from '@/lib/utils';
+import { listingGridClass } from '@/lib/layout';
 import { PageHeader, PostCard } from '@/components/public/cards';
 import { CardSkeleton, EmptyState, ErrorState, Pagination } from '@/components/ui';
 import type { BlogPost, Category, Paginated } from '@/types/api';
@@ -154,9 +155,14 @@ export default function BlogPage() {
           />
         ) : (
           <>
-            <div className={cn('grid gap-5 sm:grid-cols-2 lg:grid-cols-3', listQuery.isFetching && 'opacity-70 transition-opacity')}>
+            <div className={cn(listingGridClass(listQuery.data!.items.length), listQuery.isFetching && 'opacity-70 transition-opacity')}>
               {listQuery.data!.items.map((post, index) => (
-                <PostCard key={post.id} post={post} index={index} featured={page === 1 && index === 0 && !hasFilters} />
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  index={index}
+                  featured={page === 1 && index === 0 && !hasFilters && listQuery.data!.items.length > 1}
+                />
               ))}
             </div>
             <Pagination

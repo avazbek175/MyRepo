@@ -183,9 +183,9 @@ export function PostCard({ post, index = 0, featured = false }: { post: BlogPost
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.45, delay: Math.min(index * 0.07, 0.3) }}
-      className={cn('group card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-accent/30', featured && 'md:grid md:grid-cols-2')}
+      className={cn('group card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-accent/30')}
     >
-      <Link to={`/blog/${post.slug}`} className="flex h-full flex-col">
+      <Link to={`/blog/${post.slug}`} className={cn('flex h-full flex-col', featured && 'md:grid md:grid-cols-2')}>
         <CoverArt src={post.coverImageUrl} seed={post.title} alt={title} className={cn('aspect-[16/9] w-full', featured && 'h-full min-h-[240px] md:aspect-auto')}>
           {categoryName ? (
             <span className="absolute left-4 top-4 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 backdrop-blur">
