@@ -422,6 +422,63 @@ export const reorderSchema = z.object({
 });
 
 /* ------------------------------------------------------------------ */
+/* Command library                                                     */
+/* ------------------------------------------------------------------ */
+
+export const commandCategorySchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(60)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens'),
+  name: titleField,
+  nameEn: optionalText(120),
+  nameRu: optionalText(120),
+  description: optionalText(500),
+  icon: optionalText(60),
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  isActive: z.boolean().default(true),
+});
+export const commandCategoryUpdateSchema = commandCategorySchema.partial();
+
+export const commandSchema = z.object({
+  categoryId: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : v),
+    z.string().uuid().nullable(),
+  ),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens'),
+  title: titleField,
+  titleEn: optionalText(160),
+  titleRu: optionalText(160),
+  description: z.string().trim().min(5, 'Description is too short').max(500),
+  descriptionEn: optionalText(500),
+  descriptionRu: optionalText(500),
+  command: z.string().trim().min(1, 'Command text is required').max(5000),
+  instructions: optionalText(5000),
+  instructionsEn: optionalText(5000),
+  instructionsRu: optionalText(5000),
+  prerequisites: optionalText(2000),
+  prerequisitesEn: optionalText(2000),
+  prerequisitesRu: optionalText(2000),
+  warning: optionalText(1000),
+  warningEn: optionalText(1000),
+  warningRu: optionalText(1000),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  seoTitle: optionalText(160),
+  seoDescription: optionalText(300),
+  featured: z.boolean().default(false),
+  published: z.boolean().default(false),
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+});
+export const commandUpdateSchema = commandSchema.partial();
+
+/* ------------------------------------------------------------------ */
 /* Blog, skills, experience, education, certificates                    */
 /* ------------------------------------------------------------------ */
 

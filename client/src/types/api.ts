@@ -180,6 +180,56 @@ export interface DownloadResolution {
   preview: boolean;
 }
 
+/* ------------------------------ command library ------------------------------ */
+
+export interface CommandCategory {
+  id: string;
+  slug: string;
+  name: string;
+  nameEn: string | null;
+  nameRu: string | null;
+  description: string | null;
+  icon: string | null;
+  sortOrder: number;
+  isActive?: boolean;
+  commandCount?: number;
+}
+
+export interface CommandSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleEn: string | null;
+  titleRu: string | null;
+  description: string;
+  descriptionEn: string | null;
+  descriptionRu: string | null;
+  command: string;
+  instructions: string | null;
+  instructionsEn: string | null;
+  instructionsRu: string | null;
+  prerequisites: string | null;
+  prerequisitesEn: string | null;
+  prerequisitesRu: string | null;
+  warning: string | null;
+  warningEn: string | null;
+  warningRu: string | null;
+  tags: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  featured: boolean;
+  sortOrder: number;
+  publishedAt: string | null;
+  category: CommandCategory | null;
+}
+
+export interface AdminCommand extends CommandSummary {
+  categoryId: string | null;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SourceCheckResult {
   status: 'OK' | 'ERROR' | 'UNKNOWN';
   message: string;

@@ -11,6 +11,8 @@ import ApplicationDetailPage from '@/pages/public/ApplicationDetailPage';
 import BlogPage from '@/pages/public/BlogPage';
 import BlogPostPage from '@/pages/public/BlogPostPage';
 import AboutPage from '@/pages/public/AboutPage';
+import CommandsPage from '@/pages/public/CommandsPage';
+import CommandDetailPage from '@/pages/public/CommandDetailPage';
 import ContactPage from '@/pages/public/ContactPage';
 import LegalPage from '@/pages/public/LegalPage';
 import NotFoundPage from '@/pages/public/NotFoundPage';
@@ -21,6 +23,8 @@ const DashboardPage = lazy(() => import('@/pages/admin/DashboardPage'));
 const ContentPage = lazy(() => import('@/pages/admin/ContentPage'));
 const AdminProjectsPage = lazy(() => import('@/pages/admin/ProjectsPage'));
 const AdminApplicationsPage = lazy(() => import('@/pages/admin/ApplicationsPage'));
+const AdminCommandsPage = lazy(() => import('@/pages/admin/CommandsPage'));
+const CommandCategoriesPage = lazy(() => import('@/pages/admin/CommandCategoriesPage').then((m) => ({ default: m.CommandCategoriesPage })));
 const CategoriesPage = lazy(() => import('@/pages/admin/TaxonomyPages').then((m) => ({ default: m.CategoriesPage })));
 const SkillsPage = lazy(() => import('@/pages/admin/TaxonomyPages').then((m) => ({ default: m.SkillsPage })));
 const ExperiencePage = lazy(() => import('@/pages/admin/TaxonomyPages').then((m) => ({ default: m.ExperiencePage })));
@@ -65,6 +69,8 @@ export default function App() {
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/commands" element={<CommandsPage />} />
+        <Route path="/commands/:slug" element={<CommandDetailPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
@@ -107,6 +113,22 @@ export default function App() {
           element={
             <RequirePermission permission="content.read">
               <AdminApplicationsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="commands"
+          element={
+            <RequirePermission permission="content.read">
+              <AdminCommandsPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="command-categories"
+          element={
+            <RequirePermission permission="content.read">
+              <CommandCategoriesPage />
             </RequirePermission>
           }
         />

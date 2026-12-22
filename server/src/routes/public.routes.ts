@@ -22,6 +22,11 @@ import {
   resolvePublicDownload,
 } from '../services/applications.service.js';
 import { publicGetPost, publicListPosts } from '../services/blog.service.js';
+import {
+  publicGetCommand,
+  publicListCommandCategories,
+  publicListCommands,
+} from '../services/commands.service.js';
 import { generateVisitorId, trackPageView } from '../services/analytics.service.js';
 import { asyncHandler } from '../utils/http.js';
 import { badRequest } from '../utils/errors.js';
@@ -82,6 +87,14 @@ const blogQuerySchema = z.object({
 
 const categoriesQuerySchema = z.object({
   kind: z.enum(['PROJECT', 'APPLICATION', 'BLOG']).optional(),
+});
+
+const commandsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(60).default(24),
+  search: z.string().trim().max(120).optional(),
+  category: z.string().trim().max(80).optional(),
+  featured: optionalBoolean,
 });
 
 const pageViewSchema = z.object({
@@ -238,6 +251,30 @@ publicRouter.get(
     });
     res.setHeader('Cache-Control', 'no-store');
     res.json(result);
+  }),
+);
+
+publicRouter.get(
+  '/commands',
+  validate(commandsQuerySchema, 'query'),
+  asyncHandler(async (req, res) => {
+    res.json(await publicListCommands(req.query as unknown as z.infer<typeof commandsQuerySchema>));
+  }),
+);
+
+publicRouter.get(
+  '/commands/:slug',
+  validate(slugParams, 'params'),
+  asyncHandler(async (req, res) => {
+    const { slug } = req.params as unknown as z.infer<typeof slugParams>;
+    res.json(await publicGetCommand(slug));
+  }),
+);
+
+publicRouter.get(
+  '/command-categories',
+  asyncHandler(async (_req, res) => {
+    res.json({ items: await publicListCommandCategories() });
   }),
 );
 

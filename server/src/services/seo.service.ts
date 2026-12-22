@@ -5,6 +5,7 @@ const STATIC_ROUTES: { path: string; priority: string; changefreq: string }[] = 
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/projects', priority: '0.9', changefreq: 'weekly' },
   { path: '/applications', priority: '0.9', changefreq: 'weekly' },
+  { path: '/commands', priority: '0.8', changefreq: 'weekly' },
   { path: '/blog', priority: '0.8', changefreq: 'weekly' },
   { path: '/contact', priority: '0.6', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.2', changefreq: 'yearly' },
@@ -22,10 +23,11 @@ function xmlEscape(value: string): string {
 
 export async function buildSitemapXml(origin: string): Promise<string> {
   const base = origin.replace(/\/+$/, '');
-  const [projects, applications, posts] = await Promise.all([
+  const [projects, applications, posts, commands] = await Promise.all([
     prisma.project.findMany({ where: { published: true, deletedAt: null }, select: { slug: true, updatedAt: true }, orderBy: { updatedAt: 'desc' } }),
     prisma.application.findMany({ where: { published: true, deletedAt: null }, select: { slug: true, updatedAt: true }, orderBy: { updatedAt: 'desc' } }),
     prisma.blogPost.findMany({ where: { published: true, deletedAt: null }, select: { slug: true, updatedAt: true }, orderBy: { updatedAt: 'desc' } }),
+    prisma.command.findMany({ where: { published: true }, select: { slug: true, updatedAt: true }, orderBy: { updatedAt: 'desc' } }),
   ]);
 
   const entries: string[] = [];
@@ -38,6 +40,7 @@ export async function buildSitemapXml(origin: string): Promise<string> {
     ...projects.map((p) => ({ path: `/projects/${p.slug}`, updatedAt: p.updatedAt, priority: '0.7' })),
     ...applications.map((a) => ({ path: `/applications/${a.slug}`, updatedAt: a.updatedAt, priority: '0.8' })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, updatedAt: p.updatedAt, priority: '0.6' })),
+    ...commands.map((c) => ({ path: `/commands/${c.slug}`, updatedAt: c.updatedAt, priority: '0.6' })),
   ];
   for (const item of dynamic) {
     entries.push(

@@ -185,6 +185,28 @@ const ru: Record<TranslationKey, string> = {
   'home.heroApps': 'Смотреть приложения',
   'about.bio': 'О себе',
   'about.toolkit': 'Инструменты',
+
+  'commands.eyebrow': 'Библиотека команд',
+  'commands.title': 'Команды для разработчиков',
+  'commands.description': 'Готовые команды для Windows, Linux, Git, Node.js, Python, PHP, баз данных и Docker.',
+  'commands.searchPlaceholder': 'Поиск по команде, описанию или тегу…',
+  'commands.allCategories': 'Все платформы',
+  'commands.copy': 'Копировать',
+  'commands.copied': 'Скопировано',
+  'commands.viewDetails': 'Подробнее',
+  'commands.featured': 'Избранное',
+  'commands.instructions': 'Как использовать',
+  'commands.noInstructions': 'Дополнительных инструкций нет.',
+  'commands.prerequisites': 'Требования',
+  'commands.noPrerequisites': 'Особых требований нет.',
+  'commands.warning': 'Предупреждение',
+  'commands.safety': 'Безопасность',
+  'commands.safetyNote': 'Используйте команду только если понимаете, что она делает. Удаляющие и изменяющие команды могут привести к необратимым последствиям.',
+  'commands.emptyTitle': 'Команды не найдены',
+  'commands.emptyText': 'Библиотека пока пуста.',
+  'commands.emptyFiltered': 'Нет команд по вашему запросу или фильтрам.',
+  'commands.notFound': 'Команда не найдена.',
+  'commands.backToLibrary': 'Все команды',
 };
 
 export default ru;

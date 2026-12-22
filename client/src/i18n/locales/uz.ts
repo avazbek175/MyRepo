@@ -185,6 +185,28 @@ const uz: Record<TranslationKey, string> = {
   'home.heroApps': 'Ilovalarni ko‘rish',
   'about.bio': 'Tarjimai hol',
   'about.toolkit': 'Vositalar',
+
+  'commands.eyebrow': 'Buyruqlar kutubxonasi',
+  'commands.title': 'Dasturchilar uchun buyruqlar',
+  'commands.description': 'Windows, Linux, Git, Node.js, Python, PHP, ma’lumotlar bazalari va Docker uchun tayyor buyruqlar.',
+  'commands.searchPlaceholder': 'Buyruq, tavsif yoki teg qidirish…',
+  'commands.allCategories': 'Barcha platformalar',
+  'commands.copy': 'Nusxalash',
+  'commands.copied': 'Nusxalandi',
+  'commands.viewDetails': 'Batafsil',
+  'commands.featured': 'Tanlangan',
+  'commands.instructions': 'Qanday ishlatiladi',
+  'commands.noInstructions': 'Bu buyruq uchun qo‘shimcha ko‘rsatma yo‘q.',
+  'commands.prerequisites': 'Talablar',
+  'commands.noPrerequisites': 'Maxsus talab yo‘q.',
+  'commands.warning': 'Ogohlantirish',
+  'commands.safety': 'Xavfsizlik',
+  'commands.safetyNote': 'Buyruqni faqat nima qilishini tushunganingizda ishlating. Ma’lumotlarni o‘chiruvchi yoki o‘zgartiruvchi buyruqlar qaytarilmas oqibatlarga olib kelishi mumkin.',
+  'commands.emptyTitle': 'Buyruqlar topilmadi',
+  'commands.emptyText': 'Kutubxona hozircha bo‘sh.',
+  'commands.emptyFiltered': 'Qidiruv yoki filtrga mos buyruq yo‘q.',
+  'commands.notFound': 'Buyruq topilmadi.',
+  'commands.backToLibrary': 'Barcha buyruqlar',
 };
 
 export default uz;

@@ -183,6 +183,28 @@ const en = {
   'home.heroApps': 'Browse applications',
   'about.bio': 'Bio',
   'about.toolkit': 'Toolkit',
+
+  'commands.eyebrow': 'Command library',
+  'commands.title': 'Developer command library',
+  'commands.description': 'Copy-paste ready commands for Windows, Linux, Git, Node.js, Python, PHP, databases and Docker.',
+  'commands.searchPlaceholder': 'Search commands, descriptions or tags…',
+  'commands.allCategories': 'All platforms',
+  'commands.copy': 'Copy',
+  'commands.copied': 'Copied',
+  'commands.viewDetails': 'View details',
+  'commands.featured': 'Featured',
+  'commands.instructions': 'How to use',
+  'commands.noInstructions': 'No extra instructions for this command.',
+  'commands.prerequisites': 'Prerequisites',
+  'commands.noPrerequisites': 'No special requirements.',
+  'commands.warning': 'Warning',
+  'commands.safety': 'Safety',
+  'commands.safetyNote': 'Only run a command when you understand what it does. Commands that delete or change data can have irreversible effects.',
+  'commands.emptyTitle': 'No commands found',
+  'commands.emptyText': 'The library is empty for now.',
+  'commands.emptyFiltered': 'No commands match your search or filters.',
+  'commands.notFound': 'Command not found.',
+  'commands.backToLibrary': 'All commands',
 } as const;
 
 export default en;
